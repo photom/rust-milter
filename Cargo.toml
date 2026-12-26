@@ -10,7 +10,7 @@ repository = "https://github.com/photom/miltertrum"
 
 [package]
 name = "miltertrum"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "An asynchronous Milter protocol server library for Sendmail and Postfix"
 rust-version = "1.85"
 edition.workspace = true
@@ -19,6 +19,13 @@ repository.workspace = true
 readme = "README.md"
 keywords = ["milter", "sendmail", "postfix", "smtp", "mail"]
 categories = ["email", "network-programming", "asynchronous"]
+# The unit tests in src/config/reload.rs read configuration.md. The integration
+# tests, the other documents and the CI files stay out of the package.
+include = ["/src/**", "/docs/reference/configuration.md", "/README.md", "/LICENSE"]
+
+[package.metadata.docs.rs]
+# As in pages.yml: test-support holds hooks for miltertrum's own tests.
+features = ["otel", "serde"]
 
 [lints]
 workspace = true

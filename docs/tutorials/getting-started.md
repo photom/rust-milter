@@ -1,6 +1,6 @@
 # Getting started: build your first milter
 
-miltertrum is not on crates.io yet, so this tutorial takes it from its GitHub repository. The API it uses is specified in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html).
+The API this tutorial uses is specified in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html).
 
 In this tutorial you build a milter that adds the header `X-Filtered-By: miltertrum` to every message, and connect it to Postfix.
 
@@ -21,7 +21,7 @@ Add the dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-miltertrum = { git = "https://github.com/photom/miltertrum" }
+miltertrum = "0.1.0-alpha.1"
 tokio = { version = "1", features = ["full"] }
 tracing-subscriber = "0.3"
 ```

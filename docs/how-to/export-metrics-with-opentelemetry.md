@@ -1,13 +1,13 @@
 # Export metrics with OpenTelemetry
 
-This guide follows [telemetry.md](../reference/telemetry.md). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows [telemetry.md](../reference/telemetry.md).
 
 This guide shows how to send a miltertrum server's metrics to an OpenTelemetry Collector over OTLP, and from there to any backend.
 
 ## Enable the otel feature and add the SDK
 
 ```sh
-cargo add miltertrum --git https://github.com/photom/miltertrum --features otel
+cargo add miltertrum@0.1.0-alpha.1 --features otel
 cargo add opentelemetry@0.33 opentelemetry_sdk@0.33
 cargo add opentelemetry-otlp@0.33 --features grpc-tonic,metrics
 ```

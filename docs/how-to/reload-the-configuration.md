@@ -1,6 +1,6 @@
 # Reload the configuration without a restart
 
-This guide follows the API reference of [`ReloadLoader`](https://photom.github.io/miltertrum/miltertrum/trait.ReloadLoader.html) and [hot-reload.md](../reference/hot-reload.md). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows the API reference of [`ReloadLoader`](https://photom.github.io/miltertrum/miltertrum/trait.ReloadLoader.html) and [hot-reload.md](../reference/hot-reload.md).
 
 This guide shows how to make a miltertrum server reread its configuration file on `SIGHUP`. It assumes you already have a working milter, such as the one from [Getting started](../tutorials/getting-started.md).
 
@@ -10,7 +10,7 @@ Add the `serde` feature to miltertrum, plus the crates for your file format and 
 
 ```toml
 [dependencies]
-miltertrum = { git = "https://github.com/photom/miltertrum", features = ["serde"] }
+miltertrum = { version = "0.1.0-alpha.1", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 toml = "1.1"
 thiserror = "2"
