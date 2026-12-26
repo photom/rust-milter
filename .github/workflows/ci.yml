@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           cargo clippy --workspace --all-targets --all-features --message-format=short --color never -- -W clippy::disallowed_methods 2>&1 | tee target/clippy-style.txt
-          cargo run -p rust-milter-style --bin disallowed-methods -- target/clippy-style.txt
+          cargo run -p miltertrum-style --bin disallowed-methods -- target/clippy-style.txt
 
   test-linux:
     name: Test (${{ matrix.name }})
@@ -75,7 +75,7 @@ jobs:
         PATH: /usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     env:
       # CI must have IPv6: fail instead of skipping the IPv6 tests.
-      RUST_MILTER_TEST_IPV6: "on"
+      MILTERTRUM_TEST_IPV6: "on"
     defaults:
       run:
         # bash runs with -e and pipefail, so a failed command fails its step.
@@ -107,7 +107,7 @@ jobs:
     runs-on: macos-latest
     env:
       # CI must have IPv6: fail instead of skipping the IPv6 tests.
-      RUST_MILTER_TEST_IPV6: "on"
+      MILTERTRUM_TEST_IPV6: "on"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,8 +128,8 @@ jobs:
           toolchain: "1.85"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # The tests need a newer Rust than the MSRV; the MSRV check builds the library without them.
-      - run: cargo +1.85 check -p rust-milter --lib --all-features
-      - run: cargo +1.85 check -p rust-milter --lib --no-default-features
+      - run: cargo +1.85 check -p miltertrum --lib --all-features
+      - run: cargo +1.85 check -p miltertrum --lib --no-default-features
 
   docs:
     name: Rustdoc
@@ -144,7 +144,7 @@ jobs:
       - run: cargo doc --workspace --no-deps --all-features
       # The links of the documents and of the doc comments, API links
       # included, against the rustdoc just built (ADR 0021).
-      - run: cargo run -p rust-milter-docs --no-default-features --bin check-links -- target/doc
+      - run: cargo run -p miltertrum-docs --no-default-features --bin check-links -- target/doc
 
   deny:
     name: Dependencies (cargo-deny)

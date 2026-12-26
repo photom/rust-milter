@@ -1,8 +1,8 @@
 # Make a milter work with both Sendmail and Postfix
 
-This guide follows [milter-protocol.md](../reference/milter-protocol.md) and the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html).
+This guide follows [milter-protocol.md](../reference/milter-protocol.md) and the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html).
 
-This guide lists what a rust-milter handler author must do so that the same milter behaves correctly behind Sendmail and behind Postfix.
+This guide lists what a miltertrum handler author must do so that the same milter behaves correctly behind Sendmail and behind Postfix.
 
 The library's protocol engine already handles the protocol differences between the two MTAs:
 - version and flag negotiation

@@ -5,9 +5,9 @@
 use std::collections::BTreeSet;
 use std::time::Duration;
 
-use rust_milter::{BindMode, ConfigError, ServerConfig, TraceCommands};
+use miltertrum::{BindMode, ConfigError, ServerConfig, TraceCommands};
 
-const PREFIX: &str = "RUST_MILTER_";
+const PREFIX: &str = "MILTERTRUM_";
 
 fn from_vars(vars: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
     ServerConfig::from_vars(PREFIX, vars.iter().copied())
@@ -15,7 +15,7 @@ fn from_vars(vars: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
 
 #[test]
 fn cfg_080_reads_a_list_of_bind_addresses() {
-    let config = from_vars(&[("RUST_MILTER_BIND_ADDRESSES", "0.0.0.0:8891, [::]:8891")]).unwrap();
+    let config = from_vars(&[("MILTERTRUM_BIND_ADDRESSES", "0.0.0.0:8891, [::]:8891")]).unwrap();
 
     let expected = ServerConfig {
         bind_addresses: vec![
@@ -36,7 +36,7 @@ fn cfg_081_overrides_only_the_variables_that_are_set() {
     };
 
     config
-        .apply_vars(PREFIX, [("RUST_MILTER_MAX_CONNECTIONS", "500")])
+        .apply_vars(PREFIX, [("MILTERTRUM_MAX_CONNECTIONS", "500")])
         .unwrap();
 
     assert_eq!(config.max_connections, 500);
@@ -46,8 +46,8 @@ fn cfg_081_overrides_only_the_variables_that_are_set() {
 #[test]
 fn cfg_082_reads_nested_settings_with_double_underscores() {
     let config = from_vars(&[
-        ("RUST_MILTER_TIMEOUTS__IDLE", "120s"),
-        ("RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE__TIME", "30s"),
+        ("MILTERTRUM_TIMEOUTS__IDLE", "120s"),
+        ("MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE__TIME", "30s"),
     ])
     .unwrap();
 
@@ -60,7 +60,7 @@ fn cfg_082_reads_nested_settings_with_double_underscores() {
 
 #[test]
 fn cfg_083_turns_keepalive_off_with_false() {
-    let config = from_vars(&[("RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE", "false")]).unwrap();
+    let config = from_vars(&[("MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE", "false")]).unwrap();
 
     assert_eq!(config.socket_options.keepalive, None);
 }
@@ -68,19 +68,19 @@ fn cfg_083_turns_keepalive_off_with_false() {
 #[test]
 fn cfg_084_rejects_a_misspelled_variable() {
     assert_eq!(
-        from_vars(&[("RUST_MILTER_MAX_CONECTIONS", "500")]),
+        from_vars(&[("MILTERTRUM_MAX_CONECTIONS", "500")]),
         Err(ConfigError::UnknownEnvVariable(
-            "RUST_MILTER_MAX_CONECTIONS".to_owned()
+            "MILTERTRUM_MAX_CONECTIONS".to_owned()
         ))
     );
 }
 
 #[test]
 fn cfg_085_names_the_variable_but_not_the_value_of_a_bad_value() {
-    let error = from_vars(&[("RUST_MILTER_BACKLOG", "many")]).unwrap_err();
+    let error = from_vars(&[("MILTERTRUM_BACKLOG", "many")]).unwrap_err();
 
     assert!(
-        matches!(&error, ConfigError::InvalidEnvValue { variable, .. } if variable == "RUST_MILTER_BACKLOG"),
+        matches!(&error, ConfigError::InvalidEnvValue { variable, .. } if variable == "MILTERTRUM_BACKLOG"),
         "got {error:?}"
     );
     assert!(!error.to_string().contains("many"), "{error}");
@@ -93,7 +93,7 @@ fn cfg_086_reads_only_the_given_prefix() {
         "MYFILTER_",
         [
             ("MYFILTER_MAX_CONNECTIONS", "200"),
-            ("RUST_MILTER_MAX_CONNECTIONS", "300"),
+            ("MILTERTRUM_MAX_CONNECTIONS", "300"),
         ],
     )
     .unwrap();
@@ -117,18 +117,18 @@ fn cfg_087_ignores_variables_without_the_prefix() {
 
 #[test]
 fn cfg_088_reads_enums_in_the_file_format() {
-    let config = from_vars(&[("RUST_MILTER_BIND_MODE", "best_effort")]).unwrap();
+    let config = from_vars(&[("MILTERTRUM_BIND_MODE", "best_effort")]).unwrap();
     assert_eq!(config.bind_mode, BindMode::BestEffort);
 
     assert!(matches!(
-        from_vars(&[("RUST_MILTER_BIND_MODE", "BestEffort")]),
+        from_vars(&[("MILTERTRUM_BIND_MODE", "BestEffort")]),
         Err(ConfigError::InvalidEnvValue { .. })
     ));
 }
 
 #[test]
 fn cfg_089_checks_formats_only_and_leaves_ranges_to_validation() {
-    let mut config = from_vars(&[("RUST_MILTER_BACKLOG", "0")]).unwrap();
+    let mut config = from_vars(&[("MILTERTRUM_BACKLOG", "0")]).unwrap();
     config.bind_addresses = vec!["127.0.0.1:8891".parse().unwrap()];
 
     assert!(matches!(
@@ -201,7 +201,7 @@ fn expect(path: &str, config: &mut ServerConfig) {
     }
 }
 
-fn keepalive(config: &mut ServerConfig) -> &mut rust_milter::KeepaliveConfig {
+fn keepalive(config: &mut ServerConfig) -> &mut miltertrum::KeepaliveConfig {
     config.socket_options.keepalive.as_mut().unwrap()
 }
 
@@ -272,12 +272,12 @@ fn cfg_090_every_documented_setting_has_a_working_variable() {
 #[test]
 fn cfg_091_rejects_keepalive_off_together_with_keepalive_settings() {
     let result = from_vars(&[
-        ("RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE", "false"),
-        ("RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE__TIME", "30s"),
+        ("MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE", "false"),
+        ("MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE__TIME", "30s"),
     ]);
 
     assert!(
-        matches!(&result, Err(ConfigError::InvalidEnvValue { variable, .. }) if variable == "RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE"),
+        matches!(&result, Err(ConfigError::InvalidEnvValue { variable, .. }) if variable == "MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE"),
         "got {result:?}"
     );
 }
@@ -292,8 +292,8 @@ fn cfg_092_leaves_the_configuration_unchanged_when_a_variable_fails() {
     let result = config.apply_vars(
         PREFIX,
         [
-            ("RUST_MILTER_MAX_CONNECTIONS", "500"),
-            ("RUST_MILTER_BACKLOG", "many"),
+            ("MILTERTRUM_MAX_CONNECTIONS", "500"),
+            ("MILTERTRUM_BACKLOG", "many"),
         ],
     );
 
@@ -304,9 +304,9 @@ fn cfg_092_leaves_the_configuration_unchanged_when_a_variable_fails() {
 #[test]
 fn cfg_093_requires_variable_names_in_upper_case() {
     assert_eq!(
-        from_vars(&[("RUST_MILTER_max_connections", "500")]),
+        from_vars(&[("MILTERTRUM_max_connections", "500")]),
         Err(ConfigError::UnknownEnvVariable(
-            "RUST_MILTER_max_connections".to_owned()
+            "MILTERTRUM_max_connections".to_owned()
         ))
     );
 }
@@ -314,9 +314,9 @@ fn cfg_093_requires_variable_names_in_upper_case() {
 #[test]
 fn cfg_096_rejects_the_removed_max_fds_variable() {
     assert_eq!(
-        from_vars(&[("RUST_MILTER_RESOURCE_LIMITS__MAX_FDS", "20000")]),
+        from_vars(&[("MILTERTRUM_RESOURCE_LIMITS__MAX_FDS", "20000")]),
         Err(ConfigError::UnknownEnvVariable(
-            "RUST_MILTER_RESOURCE_LIMITS__MAX_FDS".to_owned()
+            "MILTERTRUM_RESOURCE_LIMITS__MAX_FDS".to_owned()
         ))
     );
 }

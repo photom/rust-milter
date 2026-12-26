@@ -10,9 +10,9 @@
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
 
-use rust_milter::{Handler, Server, ServerConfig, ServerHandle};
-use rust_milter_load::Snapshot;
-use rust_milter_load::milter::PREFIX;
+use miltertrum::{Handler, Server, ServerConfig, ServerHandle};
+use miltertrum_load::Snapshot;
+use miltertrum_load::milter::PREFIX;
 
 /// Implements no callback, so every stage continues.
 struct Continues;

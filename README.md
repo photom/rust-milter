@@ -1,4 +1,4 @@
-# rust-milter
+# miltertrum
 
 An asynchronous Milter protocol library for Rust, built for high throughput.
 
@@ -6,7 +6,7 @@ Status: in development, and not yet on crates.io. The library implements the doc
 
 ## Overview
 
-rust-milter implements the Milter (mail filter) protocol that Sendmail and Postfix use, in pure Rust. You build a mail filter by writing callbacks, one per protocol event, as with Sendmail's libmilter, without depending on libmilter's C library.
+miltertrum implements the Milter (mail filter) protocol that Sendmail and Postfix use, in pure Rust. You build a mail filter by writing callbacks, one per protocol event, as with Sendmail's libmilter, without depending on libmilter's C library.
 
 ## Features
 
@@ -21,7 +21,7 @@ rust-milter implements the Milter (mail filter) protocol that Sendmail and Postf
 
 ## Usage
 
-The [getting started tutorial](docs/tutorials/getting-started.md) adds rust-milter to a project and builds a first milter.
+The [getting started tutorial](docs/tutorials/getting-started.md) adds miltertrum to a project and builds a first milter.
 
 ## Documentation
 
@@ -29,7 +29,7 @@ The documentation follows the [Diátaxis](https://diataxis.fr/) framework, which
 
 ### [Tutorials](docs/tutorials/) (learning)
 
-Step-by-step lessons that teach the basics through guided practice. Start here if you are new to rust-milter or to the Milter protocol.
+Step-by-step lessons that teach the basics through guided practice. Start here if you are new to miltertrum or to the Milter protocol.
 
 - [Getting started: build your first milter](docs/tutorials/getting-started.md)
 
@@ -59,7 +59,7 @@ Accurate and complete technical specifications. Use them to look up specific det
 - [Configuration hot reload](docs/reference/hot-reload.md)
 - [Telemetry (OpenTelemetry)](docs/reference/telemetry.md)
 - [Test environment](docs/reference/test-environment.md)
-- [API reference](https://photom.github.io/rust-milter/rust_milter/index.html) (rustdoc of `main`; `cargo doc --open` builds it locally)
+- [API reference](https://photom.github.io/miltertrum/miltertrum/index.html) (rustdoc of `main`; `cargo doc --open` builds it locally)
 
 ### [Explanation](docs/explanation/) (understanding)
 
@@ -83,3 +83,7 @@ Decisions and their reasons are recorded as [architecture decision records](docs
 ## License
 
 MIT
+
+## The name
+
+miltertrum joins *milter*, the protocol that lets Sendmail and Postfix pass mail to a filter program, and *-trum*, the Latin suffix that forms the names of instruments, as in *spectrum*. It reads as "the instrument for milters". [assaytrum](https://github.com/photom/assaytrum), the instrument that runs the assay, is named in the same way.

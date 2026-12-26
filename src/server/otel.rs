@@ -60,10 +60,10 @@ pub(crate) struct Instruments {
     _last_reload: ObservableGauge<f64>,
 }
 
-/// A meter for rust-milter from `provider`, with the crate version as the
+/// A meter for miltertrum from `provider`, with the crate version as the
 /// scope version.
 pub(crate) fn meter(provider: &dyn MeterProvider) -> Meter {
-    let scope = InstrumentationScope::builder("rust-milter")
+    let scope = InstrumentationScope::builder("miltertrum")
         .with_version(env!("CARGO_PKG_VERSION"))
         .build();
     provider.meter_with_scope(scope)

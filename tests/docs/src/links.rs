@@ -8,12 +8,12 @@ use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 /// The start of every link to the API reference on GitHub Pages.
-pub const PAGES: &str = "https://photom.github.io/rust-milter/";
+pub const PAGES: &str = "https://photom.github.io/miltertrum/";
 
 /// The starts of the links to files of the repository on `main`.
 pub const REPOSITORY: [&str; 2] = [
-    "https://github.com/photom/rust-milter/blob/main/",
-    "https://github.com/photom/rust-milter/tree/main/",
+    "https://github.com/photom/miltertrum/blob/main/",
+    "https://github.com/photom/miltertrum/tree/main/",
 ];
 
 /// The directories the walk over the repository skips.
@@ -524,7 +524,7 @@ mod tests {
 
     impl Fixture {
         fn new(name: &str) -> Fixture {
-            let directory = format!("rust-milter-links-{}-{name}", std::process::id());
+            let directory = format!("miltertrum-links-{}-{name}", std::process::id());
             let root = std::env::temp_dir().join(directory);
             let _ = std::fs::remove_dir_all(&root);
             Fixture { root }
@@ -684,15 +684,15 @@ mod tests {
     #[test]
     fn doc_012_api_links_name_pages_and_anchors() {
         let fixture = Fixture::new("doc-012");
-        fixture.write("doc/rust_milter/index.html", INDEX);
-        fixture.write("doc/rust_milter/trait.Handler.html", HANDLER);
+        fixture.write("doc/miltertrum/index.html", INDEX);
+        fixture.write("doc/miltertrum/trait.Handler.html", HANDLER);
         let root = fixture.root.as_path();
         let doc = fixture.root.join("doc");
         let doc = Some(doc.as_path());
-        let page = format!("{PAGES}rust_milter/trait.Handler.html#method.connect");
-        let directory = format!("{PAGES}rust_milter/");
-        let missing = format!("{PAGES}rust_milter/struct.Gone.html");
-        let no_anchor = format!("{PAGES}rust_milter/trait.Handler.html#fake");
+        let page = format!("{PAGES}miltertrum/trait.Handler.html#method.connect");
+        let directory = format!("{PAGES}miltertrum/");
+        let missing = format!("{PAGES}miltertrum/struct.Gone.html");
+        let no_anchor = format!("{PAGES}miltertrum/trait.Handler.html#fake");
         let markdown = Kind::Markdown;
 
         let found = check(root, doc, "README.md", markdown, &page);
@@ -701,8 +701,8 @@ mod tests {
         let no_id = check(root, doc, "README.md", markdown, &no_anchor);
         let unchecked = check(root, None, "README.md", markdown, &missing);
 
-        let gone = "no such page in the rustdoc output: rust_milter/struct.Gone.html";
-        let fake = "no such anchor in rust_milter/trait.Handler.html: fake";
+        let gone = "no such page in the rustdoc output: miltertrum/struct.Gone.html";
+        let fake = "no such anchor in miltertrum/trait.Handler.html: fake";
         assert_eq!(found, None);
         assert_eq!(index, None);
         assert_eq!(no_page, Some(gone.to_owned()));

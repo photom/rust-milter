@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use rust_milter_docs::links::{check_repository, repository_root};
+use miltertrum_docs::links::{check_repository, repository_root};
 
 fn main() -> ExitCode {
     let mut arguments = std::env::args().skip(1);

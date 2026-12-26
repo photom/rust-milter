@@ -30,8 +30,8 @@ use std::time::Duration;
 /// | [`from_env`](ServerConfig::from_env), [`apply_env`](ServerConfig::apply_env) | Build or override a configuration from environment variables |
 /// | [`from_vars`](ServerConfig::from_vars), [`apply_vars`](ServerConfig::apply_vars) | The same, from name and value pairs the caller gives |
 ///
-/// [configuration.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md
-/// [hot-reload.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/hot-reload.md
+/// [configuration.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md
+/// [hot-reload.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/hot-reload.md
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(
     feature = "serde",

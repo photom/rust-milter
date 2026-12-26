@@ -3,8 +3,8 @@
 
 mod support;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Actions, Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Error, Events, Handler,
     MessageContext, MilterText, ProtocolError, ProtocolOptions, Result, SessionContext,
 };

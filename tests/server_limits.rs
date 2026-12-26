@@ -9,8 +9,8 @@ mod support;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, ConnectDecision, ConnectInfo, Decision, Handler, MessageContext, MilterText, Result,
     ServerConfig, SessionContext,
 };

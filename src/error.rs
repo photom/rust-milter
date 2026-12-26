@@ -33,7 +33,7 @@ pub enum Error {
     ActionNotNegotiated(Actions),
 
     /// A callback returned an error. Build it with [`Error::handler`].
-    /// rust-milter logs it with its source chain, and the connection closes.
+    /// miltertrum logs it with its source chain, and the connection closes.
     #[error("the handler failed")]
     Handler(#[source] Box<dyn std::error::Error + Send + Sync>),
 
@@ -41,7 +41,7 @@ pub enum Error {
     /// not kept, because it can hold data from an SMTP session ([ADR 0018]).
     /// The connection closes, with no further callback.
     ///
-    /// [ADR 0018]: https://github.com/photom/rust-milter/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
+    /// [ADR 0018]: https://github.com/photom/miltertrum/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
     #[error("a handler method panicked")]
     HandlerPanic,
 
@@ -109,7 +109,7 @@ impl Error {
     /// Wraps a handler's own error as [`Error::Handler`]. It accepts any
     /// `std::error::Error + Send + Sync + 'static`.
     ///
-    /// rust-milter writes the error and its source chain into the WARN
+    /// miltertrum writes the error and its source chain into the WARN
     /// "Connection closed" log. Keep SMTP data, such as addresses, header
     /// values, and macro values, out of its message and out of the errors
     /// it wraps.
@@ -280,7 +280,7 @@ pub enum ProtocolError {
 
     /// A command in a state where it closes the connection ([ADR 0015]).
     ///
-    /// [ADR 0015]: https://github.com/photom/rust-milter/blob/main/docs/adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md
+    /// [ADR 0015]: https://github.com/photom/miltertrum/blob/main/docs/adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md
     #[error("command {} in a wrong state", char::from(*.command))]
     WrongState {
         /// The command code.
@@ -323,7 +323,7 @@ pub enum ConfigError {
 
     /// A value is outside its range in [configuration.md].
     ///
-    /// [configuration.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#serverconfig-reference
+    /// [configuration.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#serverconfig-reference
     #[error("{field} is {value}; allowed: {allowed}")]
     OutOfRange {
         /// The setting's path, such as `timeouts.connect`.
@@ -417,7 +417,7 @@ pub enum ReloadError {
     RestartRequired {
         /// The changed settings, in the order of the [ServerConfig reference].
         ///
-        /// [ServerConfig reference]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#serverconfig-reference
+        /// [ServerConfig reference]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#serverconfig-reference
         settings: Vec<&'static str>,
     },
 

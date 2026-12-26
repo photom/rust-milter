@@ -41,7 +41,7 @@ impl PortLease {
     /// tests are off or `::1` cannot be bound.
     pub fn v6_or_skip(&self) -> Option<SocketAddr> {
         let addr = SocketAddr::from((Ipv6Addr::LOCALHOST, self.port));
-        let setting = match std::env::var("RUST_MILTER_TEST_IPV6") {
+        let setting = match std::env::var("MILTERTRUM_TEST_IPV6") {
             Ok(setting) => setting,
             Err(_) => "auto".to_owned(),
         };
@@ -51,7 +51,7 @@ impl PortLease {
                 eprintln!("skipped: IPv6 tests are off or ::1 cannot be bound");
                 None
             }
-            ("on", false) => panic!("RUST_MILTER_TEST_IPV6=on, but ::1 cannot be bound"),
+            ("on", false) => panic!("MILTERTRUM_TEST_IPV6=on, but ::1 cannot be bound"),
             _ => Some(addr),
         }
     }
@@ -69,12 +69,12 @@ fn read(name: &str, default: u16) -> u16 {
 }
 
 fn range() -> (u16, u16) {
-    let count = read("RUST_MILTER_TEST_PORT_COUNT", 10);
+    let count = read("MILTERTRUM_TEST_PORT_COUNT", 10);
     assert!(
         (3..=100).contains(&count),
-        "RUST_MILTER_TEST_PORT_COUNT must be 3 to 100"
+        "MILTERTRUM_TEST_PORT_COUNT must be 3 to 100"
     );
-    (read("RUST_MILTER_TEST_PORT_BASE", 61_000), count)
+    (read("MILTERTRUM_TEST_PORT_BASE", 61_000), count)
 }
 
 #[expect(
@@ -82,7 +82,7 @@ fn range() -> (u16, u16) {
     reason = "tests build with the pinned toolchain; the MSRV check builds the library only"
 )]
 fn try_lease(port: u16) -> Option<PortLease> {
-    let dir: PathBuf = std::env::temp_dir().join("rust-milter-test-ports");
+    let dir: PathBuf = std::env::temp_dir().join("miltertrum-test-ports");
     std::fs::create_dir_all(&dir).expect("cannot create the port lock directory");
     let lock = File::options()
         .create(true)

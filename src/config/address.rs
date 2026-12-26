@@ -14,7 +14,7 @@ impl ServerConfig {
     /// every address of the family, and an IPv6 host may carry a numeric
     /// scope ID, as in `[fe80::1%2]:8891`. The host must be an IP address; no
     /// name is looked up. `unix:` and `local:` addresses are rejected, because
-    /// rust-milter listens on TCP only. The port must be 1 to 65535.
+    /// miltertrum listens on TCP only. The port must be 1 to 65535.
     pub fn parse_bind_address(text: &str) -> Result<SocketAddr, AddressError> {
         if let Some(rest) = text.strip_prefix("inet:") {
             let (port, host) = split_libmilter(rest)?;

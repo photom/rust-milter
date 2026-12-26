@@ -8,8 +8,8 @@ mod support;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Handler, KeepaliveConfig,
     MessageContext, MilterText, Result, ServerConfig, SessionContext, SessionEnd, SocketReadback,
 };
@@ -99,9 +99,9 @@ impl Handler for ReadsOptions {
         &self,
         ctx: &mut MessageContext<Self>,
         _chunk: Bytes,
-    ) -> Result<rust_milter::BodyDecision> {
+    ) -> Result<miltertrum::BodyDecision> {
         self.read("body", ctx);
-        Ok(rust_milter::BodyDecision::Continue)
+        Ok(miltertrum::BodyDecision::Continue)
     }
 
     async fn end_of_message(&self, ctx: &mut EomContext<Self>) -> Result<Decision> {

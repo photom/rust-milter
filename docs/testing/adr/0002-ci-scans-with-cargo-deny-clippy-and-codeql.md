@@ -6,7 +6,7 @@
 
 ## Context
 
-The working rules in `.claude/CLAUDE.md` require CI to scan third-party dependencies for known vulnerabilities (CVEs) and to run the standard static analysis tools for the language. rust-milter is written in Rust, hosted on GitHub, and runs its CI on GitHub Actions.
+The working rules in `.claude/CLAUDE.md` require CI to scan third-party dependencies for known vulnerabilities (CVEs) and to run the standard static analysis tools for the language. miltertrum is written in Rust, hosted on GitHub, and runs its CI on GitHub Actions.
 
 ## Options considered
 
@@ -28,7 +28,7 @@ Static analysis:
 ## Consequences
 
 Positive:
-- The license check keeps every dependency compatible with distributing rust-milter under MIT.
+- The license check keeps every dependency compatible with distributing miltertrum under MIT.
 - CodeQL results stay in GitHub next to Dependabot alerts.
 
 Negative:

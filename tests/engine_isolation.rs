@@ -6,8 +6,8 @@ mod support;
 use std::net::SocketAddr;
 
 use bytes::{BufMut, BytesMut};
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, ConnectDecision, ConnectInfo, Decision, Handler, MessageContext, MilterText, Result,
     SessionContext,
 };

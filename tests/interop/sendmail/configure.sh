@@ -18,7 +18,7 @@ define(\`confDOMAIN_NAME', \`sendmail.void.test')dnl\\
 FEATURE(\`accept_unresolvable_domains')dnl\\
 FEATURE(\`mailertable', \`hash -o /etc/mail/mailertable.db')dnl\\
 define(\`RELAY_MAILER_ARGS', \`TCP \$h 2525')dnl\\
-INPUT_MAIL_FILTER(\`rust-milter', \`$filter')dnl" "$mc"
+INPUT_MAIL_FILTER(\`miltertrum', \`$filter')dnl" "$mc"
 
 echo "void.test relay:[runner.void.test]" > /etc/mail/mailertable
 makemap hash /etc/mail/mailertable < /etc/mail/mailertable
@@ -45,4 +45,4 @@ if grep -q "cf/m4/cf.m4" "$mc"; then
 else
   m4 /usr/share/sendmail/cf/m4/cf.m4 "$mc" > /etc/mail/sendmail.cf
 fi
-grep -q "^Xrust-milter" /etc/mail/sendmail.cf
+grep -q "^Xmiltertrum" /etc/mail/sendmail.cf

@@ -3,7 +3,7 @@
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use rust_milter::{AddressError, ConfigError, KeepaliveConfig, ServerConfig};
+use miltertrum::{AddressError, ConfigError, KeepaliveConfig, ServerConfig};
 
 const KB: u64 = 1024;
 const MB: u64 = 1024 * 1024;

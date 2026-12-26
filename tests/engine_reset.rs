@@ -6,8 +6,8 @@ mod support;
 
 use std::time::Duration;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, Decision, EomContext, Handler, MessageContext, Result, SessionContext, SessionEnd,
 };
 use support::mta::{Reach, strings};

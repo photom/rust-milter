@@ -4,8 +4,8 @@
 
 mod support;
 
+use miltertrum::{Server, ServerConfig};
 use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
-use rust_milter::{Server, ServerConfig};
 use support::mta::{Mta, Reach};
 use support::ports::PortLease;
 use support::{ContinueAll, Until};

@@ -5,8 +5,8 @@ mod support;
 
 use std::time::Instant;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Events, Handler, MessageContext,
     MilterText, ProtocolOptions, Result, ServerHandle, SessionContext, SessionEnd,
 };

@@ -1,4 +1,4 @@
-//! Reading an accepted socket's options back, for rust-milter's own tests
+//! Reading an accepted socket's options back, for miltertrum's own tests
 //! (feature `test-support`). See "Socket option readback" in
 //! `docs/reference/test-environment.md`.
 

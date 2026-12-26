@@ -1,5 +1,5 @@
 [package]
-name = "rust-milter-docs"
+name = "miltertrum-docs"
 version = "0.0.0"
 description = "Compiles the Rust examples in docs/tutorials and docs/how-to as doctests, and checks the links of the documents"
 publish = false
@@ -17,14 +17,14 @@ workspace = true
 [features]
 default = ["check"]
 # Compiles the examples. The CI pass without default features turns it
-# off, so that rust-milter is built there without its features.
-check = ["rust-milter/otel", "rust-milter/serde"]
+# off, so that miltertrum is built there without its features.
+check = ["miltertrum/otel", "miltertrum/serde"]
 
 [dependencies]
 # The test support code of tests/support, which the examples of "Write a
 # network test" use.
 bytes = "1"
-rust-milter = { path = "../.." }
+miltertrum = { path = "../.." }
 socket2 = "0.6"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "time"] }
 tracing = "0.1"

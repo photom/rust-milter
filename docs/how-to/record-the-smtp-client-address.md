@@ -1,8 +1,8 @@
 # Record the SMTP client's address
 
-This guide follows the API reference of [`ConnectInfo`](https://photom.github.io/rust-milter/rust_milter/struct.ConnectInfo.html) and [telemetry.md](../reference/telemetry.md).
+This guide follows the API reference of [`ConnectInfo`](https://photom.github.io/miltertrum/miltertrum/struct.ConnectInfo.html) and [telemetry.md](../reference/telemetry.md).
 
-rust-milter never records the SMTP client's address in its own logs, metrics, or spans. This guide shows how your handler records it when your application needs it, for example to investigate abuse.
+miltertrum never records the SMTP client's address in its own logs, metrics, or spans. This guide shows how your handler records it when your application needs it, for example to investigate abuse.
 
 ## Decide whether you may record it
 
@@ -13,7 +13,7 @@ Privacy laws such as the GDPR usually treat an IP address as personal data. Befo
 The library passes the address to your `connect` callback in `ConnectInfo`. Log it there:
 
 ```rust
-use rust_milter::{ConnectDecision, ConnectInfo, Handler, Result, SessionContext};
+use miltertrum::{ConnectDecision, ConnectInfo, Handler, Result, SessionContext};
 
 struct AddressLogger;
 
@@ -38,10 +38,10 @@ impl Handler for AddressLogger {
 
 ## Add the address to the session span
 
-If your application exports traces with `tracing-opentelemetry`, add the address to the current span. rust-milter runs the `connect` callback inside the `milter.session` span, so the attribute lands on the session:
+If your application exports traces with `tracing-opentelemetry`, add the address to the current span. miltertrum runs the `connect` callback inside the `milter.session` span, so the attribute lands on the session:
 
 <!-- doctest-setup
-fn record(info: &rust_milter::ConnectInfo) {
+fn record(info: &miltertrum::ConnectInfo) {
 ---
 }
 -->

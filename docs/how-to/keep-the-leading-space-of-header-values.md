@@ -1,6 +1,6 @@
 # Keep the leading space of header values
 
-This guide follows the API reference of [`ProtocolOptions`](https://photom.github.io/rust-milter/rust_milter/struct.ProtocolOptions.html).
+This guide follows the API reference of [`ProtocolOptions`](https://photom.github.io/miltertrum/miltertrum/struct.ProtocolOptions.html).
 
 By default, Sendmail and Postfix remove one space from the front of each header value before your handler sees it, and add one in front of each value your handler adds or changes. This guide shows how a handler that needs the exact bytes, such as a DKIM verifier or signer, turns that off. [Whitespace in header values](../explanation/header-whitespace.md) explains with examples why the bytes change.
 
@@ -9,7 +9,7 @@ By default, Sendmail and Postfix remove one space from the front of each header 
 Return `HEADER_LEADING_SPACE` from `protocol_options()`. `header` then receives each value as the message has it after the colon, so the name, a colon, and the value make up the field byte for byte:
 
 ```rust
-use rust_milter::{Decision, Handler, MessageContext, MilterText, ProtocolOptions, Result};
+use miltertrum::{Decision, Handler, MessageContext, MilterText, ProtocolOptions, Result};
 
 /// The header fields of one message, each as the message has it.
 #[derive(Default)]
@@ -47,7 +47,7 @@ For `Subject: test` the handler stores `Subject: test`, and for `Subject:test` i
 With the option in force, the MTA stores the value of `add_header`, `insert_header`, and `change_header` as you send it. Put the space after the colon in the value yourself:
 
 <!-- doctest-setup
-use rust_milter::{Decision, EomContext, Handler, Result};
+use miltertrum::{Decision, EomContext, Handler, Result};
 struct Adds;
 impl Handler for Adds {
 type Session = ();
@@ -72,7 +72,7 @@ Only protocol version 6 defines the option. Sendmail offers it on every connecti
 milter_protocol = 6
 ```
 
-If the MTA does not offer the option, rust-milter closes the connection during option negotiation, and the MTA applies its setting for a failed milter, such as Postfix's `milter_default_action`. rust-milter writes the "Connection closed" log at WARN, with this `error`:
+If the MTA does not offer the option, miltertrum closes the connection during option negotiation, and the MTA applies its setting for a failed milter, such as Postfix's `milter_default_action`. miltertrum writes the "Connection closed" log at WARN, with this `error`:
 
 ```text
 protocol error: the MTA did not offer the options ProtocolOptions(HEADER_LEADING_SPACE) at protocol version 6

@@ -1,5 +1,5 @@
 # Clippy configuration. The disallowed methods below take a function as
-# an argument. rust-milter is written in a procedural style instead: match,
+# an argument. miltertrum is written in a procedural style instead: match,
 # if let, let-else, ?, and for loops. ADR 0017 records the rule, and the
 # style check in tests/style checks closures, Fn bounds, and function pointers.
 

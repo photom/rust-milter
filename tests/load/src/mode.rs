@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 /// The variable that selects the short mode.
-const VARIABLE: &str = "RUST_MILTER_LOAD_SHORT";
+const VARIABLE: &str = "MILTERTRUM_LOAD_SHORT";
 
 /// How long the load scenarios run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,7 +17,7 @@ pub enum Mode {
 }
 
 impl Mode {
-    /// The mode that `RUST_MILTER_LOAD_SHORT` selects: `on` is short, and
+    /// The mode that `MILTERTRUM_LOAD_SHORT` selects: `on` is short, and
     /// `off` or no variable is full.
     ///
     /// # Panics

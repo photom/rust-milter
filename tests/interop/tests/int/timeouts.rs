@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use rust_milter::{Decision, EomContext, Handler, Result};
-use rust_milter_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
+use miltertrum::{Decision, EomContext, Handler, Result};
+use miltertrum_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
 
 /// How long [`SlowWithProgress`] takes at the end of each message. It stays
 /// above the latest moment `sendmail-short`'s 4-second `E` timeout can fire,

@@ -2,7 +2,7 @@
 
 Status: implemented.
 
-The fixed TCP ports that rust-milter's tests listen on, how tests share them, and the other rules a test environment must meet. Why the tests use these ports and leases is explained in [Test ports](../explanation/test-ports.md). How to run the tests is in [Run the tests](../how-to/run-the-tests.md); how to write a test that listens on a port is in [Write a network test](../how-to/write-a-network-test.md).
+The fixed TCP ports that miltertrum's tests listen on, how tests share them, and the other rules a test environment must meet. Why the tests use these ports and leases is explained in [Test ports](../explanation/test-ports.md). How to run the tests is in [Run the tests](../how-to/run-the-tests.md); how to write a test that listens on a port is in [Write a network test](../how-to/write-a-network-test.md).
 
 ## Contents
 
@@ -37,7 +37,7 @@ A test that needs a port takes a lease on it, and holds the lease until the test
 
 | Property | Behavior |
 |----------|----------|
-| Lock | An exclusive file lock on `<temp dir>/rust-milter-test-ports/<port>.lock`, where `<temp dir>` is the system temporary directory |
+| Lock | An exclusive file lock on `<temp dir>/miltertrum-test-ports/<port>.lock`, where `<temp dir>` is the system temporary directory |
 | Scope | Every test process on the machine, including other checkouts of the repository and `cargo-nextest`, which runs each test in its own process |
 | Order | The lease tries the ports from the lowest up and takes the first one whose lock is free |
 | Free check | After locking, the lease binds the port on `127.0.0.1` once and closes it at once. If the bind fails, another program uses the port; the lease releases the lock and tries the next port |
@@ -51,9 +51,9 @@ A lease does not keep the port bound. The server under test binds it after the t
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `RUST_MILTER_TEST_PORT_BASE` | 61000 | First port of the range |
-| `RUST_MILTER_TEST_PORT_COUNT` | 10 | Number of ports in the range; between 3 and 100 |
-| `RUST_MILTER_TEST_IPV6` | `auto` | `auto` runs IPv6 tests if `::1` can be bound and skips them otherwise; `on` fails them if it cannot; `off` skips them |
+| `MILTERTRUM_TEST_PORT_BASE` | 61000 | First port of the range |
+| `MILTERTRUM_TEST_PORT_COUNT` | 10 | Number of ports in the range; between 3 and 100 |
+| `MILTERTRUM_TEST_IPV6` | `auto` | `auto` runs IPv6 tests if `::1` can be bound and skips them otherwise; `on` fails them if it cannot; `off` skips them |
 
 ## Rules for tests
 
@@ -62,11 +62,11 @@ A lease does not keep the port bound. The server under test binds it after the t
 3. Use the server's default `reuse_addr = true`. A test that stops a server and starts another on the same port in quick succession would otherwise fail on connections left in `TIME_WAIT`.
 4. Stop servers through `ServerHandle::shutdown()` and wait for them before the lease is dropped. Only process-level signal tests send real signals.
 5. A timeout test finishes in under 10 seconds. It sets the timeout under test to a short value, such as 100 ms (`timeouts.idle` has a minimum of 1 s), or runs on Tokio's paused clock (`tokio::time::pause`) wherever it does not need real network delays.
-6. Tests that need IPv6 follow `RUST_MILTER_TEST_IPV6`. When IPv6 is unavailable and not required, they print a skip notice and return. The Rust test harness has no skipped result, so such a test counts as passed; the notice tells the reader it did not run.
+6. Tests that need IPv6 follow `MILTERTRUM_TEST_IPV6`. When IPv6 is unavailable and not required, they print a skip notice and return. The Rust test harness has no skipped result, so such a test counts as passed; the notice tells the reader it did not run.
 
 ## Socket option readback
 
-The Cargo feature `test-support` is for rust-milter's own tests and is not part of the stable API. With it, `ConnectionInfo::read_socket_options()` reads the options of the accepted socket the connection runs on: `TCP_NODELAY`, keepalive with its time, interval, and retries, and the receive and send buffer sizes. A test handler calls it from `ctx.connection()` in any callback. It reads through a duplicate of the socket handle and needs no `unsafe` code.
+The Cargo feature `test-support` is for miltertrum's own tests and is not part of the stable API. With it, `ConnectionInfo::read_socket_options()` reads the options of the accepted socket the connection runs on: `TCP_NODELAY`, keepalive with its time, interval, and retries, and the receive and send buffer sizes. A test handler calls it from `ctx.connection()` in any callback. It reads through a duplicate of the socket handle and needs no `unsafe` code.
 
 CI runs the tests with `--all-features`, so the tests that need the feature run there. `cargo test` without the feature skips them.
 
@@ -84,7 +84,7 @@ CI runs the tests with `--all-features`, so the tests that need the feature run 
 | Misplaced setup | A setup comment that is not followed by a Rust block, with only blank lines between, fails the check |
 | Blocks without a language | A code block without a language fails the check, because rustdoc would compile it as Rust. A block that is not code, such as log output, is marked `text` |
 | Exceptions | A block that cannot compile at all, even with setup lines, is marked `rust,ignore`, with the reason in an HTML comment right before it |
-| Features | The check compiles against rust-milter with the `otel` and `serde` features. With `--no-default-features`, the `tests/docs` crate skips the check, so that rust-milter is built without its features |
+| Features | The check compiles against miltertrum with the `otel` and `serde` features. With `--no-default-features`, the `tests/docs` crate skips the check, so that miltertrum is built without its features |
 | Failure | A block that does not compile fails the test run, and with it the CI build |
 
 ## Link check
@@ -96,11 +96,11 @@ The API reference is the rustdoc of the library, published on GitHub Pages ([ADR
 | Files checked | Every Markdown file of the repository, except in `.git` and `target` directories, and every `.rs` file under `src/` |
 | Links read | Inline links `[text](target)`, images included, and reference definitions `[label]: target`. In Markdown, fenced code blocks and inline code spans are skipped. In a `.rs` file, only doc comment lines (`///` and `//!`) are read |
 | Relative links | In Markdown, a target without a scheme must name a file or directory that exists, relative to the document; a target that is only an anchor names the document itself. When the file is Markdown, the anchor must name one of its headings. An anchor on another kind of file, such as a line of source code, is not checked. In a `.rs` file, a target without a scheme is an intra-doc link, which rustdoc checks |
-| Repository links | A target that starts with `https://github.com/photom/rust-milter/blob/main/` or `https://github.com/photom/rust-milter/tree/main/` must name a file or directory of the repository, and its anchor a heading, as for a relative link |
-| API links | A target that starts with `https://photom.github.io/rust-milter/` must name an HTML file in the rustdoc directory, `index.html` when the path ends with `/`, and its anchor an `id` attribute in that file. `cargo test` reads these links but checks them only when given the rustdoc directory |
+| Repository links | A target that starts with `https://github.com/photom/miltertrum/blob/main/` or `https://github.com/photom/miltertrum/tree/main/` must name a file or directory of the repository, and its anchor a heading, as for a relative link |
+| API links | A target that starts with `https://photom.github.io/miltertrum/` must name an HTML file in the rustdoc directory, `index.html` when the path ends with `/`, and its anchor an `id` attribute in that file. `cargo test` reads these links but checks them only when given the rustdoc directory |
 | Heading anchors | A heading's anchor is its text as GitHub computes it: HTML comments, backticks, and the targets of links removed; lower case; every character other than a letter, a digit, `_`, `-`, or a space removed; and each space turned into `-`. A heading whose anchor appeared earlier in the same file gets `-1`, the next `-2`, and so on |
 | Other links | A target with another scheme, such as `https:` to another site or `mailto:`, is not checked |
-| Mechanism | The `links` module of the unpublished workspace crate `tests/docs` reads and checks the links. A `cargo test` test runs it on the repository without the rustdoc directory. The `check-links` binary of the same crate runs it with the directory given as its only argument, as in `cargo run -p rust-milter-docs --no-default-features --bin check-links -- target/doc`. The Rustdoc job and the Pages workflow run it after `cargo doc` |
+| Mechanism | The `links` module of the unpublished workspace crate `tests/docs` reads and checks the links. A `cargo test` test runs it on the repository without the rustdoc directory. The `check-links` binary of the same crate runs it with the directory given as its only argument, as in `cargo run -p miltertrum-docs --no-default-features --bin check-links -- target/doc`. The Rustdoc job and the Pages workflow run it after `cargo doc` |
 | Failure | Each broken link prints as `path:line: target: reason` and fails the test run or the job |
 
 ## Style check
@@ -215,7 +215,7 @@ flowchart LR
 | Part | Role |
 |------|------|
 | `runner` service | The official `rust` image, at the tag in `tests/load/runner/Dockerfile`, with the repository copied in. It builds the tests in release mode when the image is built, while the build can still reach the network, then runs them one at a time with no network |
-| `rust-milter-load` crate | `tests/load`, not published. Its library is the load generator, which speaks the MTA side of the protocol. Its tests are the scenarios, `#[ignore]`d, named by scenario ID |
+| `miltertrum-load` crate | `tests/load`, not published. Its library is the load generator, which speaks the MTA side of the protocol. Its tests are the scenarios, `#[ignore]`d, named by scenario ID |
 | `load-milter` binary | The milter under test, built in release mode with a handler that continues at every stage. Each test starts it as a child process and kills it at the end |
 
 The milter under test:
@@ -233,7 +233,7 @@ The service:
 |---------|-------|
 | Network | None (`network_mode: none`). The tests and the milter talk over loopback |
 | File descriptor limit | 65,536, soft and hard, enough for both ends of 10,000 connections |
-| `RUST_MILTER_LOAD_SHORT` | `on` selects the short mode; `off` or no value selects the full mode. Any other value fails the test |
+| `MILTERTRUM_LOAD_SHORT` | `on` selects the short mode; `off` or no value selects the full mode. Any other value fails the test |
 
 Modes:
 
@@ -257,7 +257,7 @@ GitHub Actions runs these jobs on every push to `main` and on every pull request
 |-----|----------|--------|
 | Format | `ci.yml` | `cargo fmt --check` |
 | Clippy | `ci.yml` | Clippy with warnings as errors, with all features and with none, then the disallowed methods of the [style check](#style-check) with all features |
-| Test | `ci.yml` | `cargo test` on Rocky Linux 9, Debian 13, and macOS, with all features and with none, and `RUST_MILTER_TEST_IPV6=on`. Rocky Linux and Debian run in containers on an Ubuntu runner |
+| Test | `ci.yml` | `cargo test` on Rocky Linux 9, Debian 13, and macOS, with all features and with none, and `MILTERTRUM_TEST_IPV6=on`. Rocky Linux and Debian run in containers on an Ubuntu runner |
 | MSRV | `ci.yml` | The library builds with Rust 1.85, with all features and with none |
 | Rustdoc | `ci.yml` | The API documentation builds without warnings, and the [link check](#link-check) passes against it |
 | Dependencies | `ci.yml` | cargo-deny: known vulnerabilities, yanked crates, licenses, and sources, as set in `deny.toml` |

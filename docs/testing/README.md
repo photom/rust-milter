@@ -1,6 +1,6 @@
 # Test scenarios
 
-The test scenarios for rust-milter, written before the code as the Canon TDD test list. Like the [architecture decision records](../adr/), these documents sit outside the Diátaxis structure of the rest of `docs/`. How to run and write tests is in the how-to guides [Run the tests](../how-to/run-the-tests.md) and [Write a network test](../how-to/write-a-network-test.md); the test environment is specified in [test-environment.md](../reference/test-environment.md).
+The test scenarios for miltertrum, written before the code as the Canon TDD test list. Like the [architecture decision records](../adr/), these documents sit outside the Diátaxis structure of the rest of `docs/`. How to run and write tests is in the how-to guides [Run the tests](../how-to/run-the-tests.md) and [Write a network test](../how-to/write-a-network-test.md); the test environment is specified in [test-environment.md](../reference/test-environment.md).
 
 ## Files
 
@@ -18,7 +18,7 @@ Ordered as the components will be built:
 | [telemetry.md](telemetry.md) | Metrics, traces, and the data rules | `TEL` |
 | [documentation.md](documentation.md) | Example code in the tutorials and how-to guides compiles in CI, and links resolve | `DOC` |
 | [style.md](style.md) | The procedural style of the Rust code | `STY` |
-| [interoperability.md](interoperability.md) | rust-milter behind real Postfix and Sendmail | `INT` |
+| [interoperability.md](interoperability.md) | miltertrum behind real Postfix and Sendmail | `INT` |
 | [load-and-chaos.md](load-and-chaos.md) | Sustained load and failure injection | `LOD`, `CHS` |
 
 Decisions about test environments, CI, and test tooling are recorded in [testing ADRs](adr/).
@@ -40,7 +40,7 @@ Each file groups its scenarios into tables with these columns:
 
 ## Rules
 
-1. Every MUST rule and every behavior table row in `docs/reference/` and in the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html) has at least one scenario.
+1. Every MUST rule and every behavior table row in `docs/reference/` and in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html) has at least one scenario.
 2. A test's function name starts with its scenario ID in lowercase, such as `frm_001_parses_one_complete_frame`, so each scenario can be traced to its test and selected with `cargo test frm_001`.
 3. A test is written from its scenario before the code that makes it pass.
 4. A case found during implementation is added here first, with a new ID, then tested.

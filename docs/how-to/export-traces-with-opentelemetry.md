@@ -1,13 +1,13 @@
 # Export traces with OpenTelemetry
 
-This guide follows [telemetry.md](../reference/telemetry.md#traces). rust-milter is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows [telemetry.md](../reference/telemetry.md#traces). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
 
-This guide shows how to send a rust-milter server's spans to an OpenTelemetry Collector over OTLP. rust-milter records its spans with `tracing`, so traces need no rust-milter feature: the application turns the spans into OpenTelemetry spans with `tracing-opentelemetry`.
+This guide shows how to send a miltertrum server's spans to an OpenTelemetry Collector over OTLP. miltertrum records its spans with `tracing`, so traces need no miltertrum feature: the application turns the spans into OpenTelemetry spans with `tracing-opentelemetry`.
 
 ## Add the crates
 
 ```sh
-cargo add rust-milter --git https://github.com/photom/rust-milter
+cargo add miltertrum --git https://github.com/photom/miltertrum
 cargo add opentelemetry@0.33 opentelemetry_sdk@0.33
 cargo add opentelemetry-otlp@0.33 --features grpc-tonic,trace
 cargo add tracing-opentelemetry@0.34
@@ -21,7 +21,7 @@ cargo add tracing-subscriber --features fmt
 Build a tracer provider with an OTLP exporter, and add its tracer to the `tracing` subscriber as a layer. Install the subscriber before the server runs, so the first connection is traced. Shut the provider down after the server stops, so the spans still waiting in the batch are sent:
 
 <!-- doctest-setup
-use rust_milter::{Handler, HandlerContext, Server, ServerConfig};
+use miltertrum::{Handler, HandlerContext, Server, ServerConfig};
 
 struct MyHandler;
 
@@ -69,7 +69,7 @@ server.run().await?;
 tracer_provider.shutdown()?;
 ```
 
-The spans are at INFO level and the command events at DEBUG. If you add a level filter to the subscriber, keep INFO for the target `rust_milter`, or no span is recorded.
+The spans are at INFO level and the command events at DEBUG. If you add a level filter to the subscriber, keep INFO for the target `miltertrum`, or no span is recorded.
 
 ## Choose which commands become events
 
@@ -124,4 +124,4 @@ docker run --rm -p 4317:4317 \
 
 Send a message through the milter. The Collector prints one trace per MTA connection: a `milter.connection` span, a `milter.session` span below it, and a `milter.message` span below that. To find the trace of one message, search for its queue ID in the `milter.queue_id` attribute of the message span. All spans and attributes are listed in [telemetry.md](../reference/telemetry.md#traces).
 
-To send rust-milter's logs over OpenTelemetry too, with the IDs of the span they were written in, see [Logs](../reference/telemetry.md#logs) in telemetry.md.
+To send miltertrum's logs over OpenTelemetry too, with the IDs of the span they were written in, see [Logs](../reference/telemetry.md#logs) in telemetry.md.

@@ -17,7 +17,7 @@ The protocol engine must decide what to do when the MTA sends a command that doe
 - libmilter leaves those states on common replies. `SMFIS_ACCEPT` to any command resets the state to `ST_HELO`. `SMFIS_REJECT`, `SMFIS_DISCARD`, and `SMFIS_TEMPFAIL` do the same, except after `SMFIC_RCPT` and `SMFIC_UNKNOWN`.
 - From `ST_HELO`, libmilter ignores `SMFIC_QUIT_NC` without a reply, then also ignores the following `SMFIC_CONNECT`. The MTA waits for a reply until its timeout expires.
 - Neither Sendmail 8.19 nor Postfix 3.12 sends `SMFIC_QUIT_NC`. Both open one milter connection per SMTP session.
-- The rust-milter milter client (`docs/reference/milter-client.md`) is designed to reuse connections with `SMFIC_QUIT_NC`.
+- The miltertrum milter client (`docs/reference/milter-client.md`) is designed to reuse connections with `SMFIC_QUIT_NC`.
 
 ### libmilter's rule for every command
 
@@ -36,7 +36,7 @@ From `ST_HELO`, only `SMFIC_HELO`, `SMFIC_MAIL`, and `SMFIC_UNKNOWN` fit, plus c
 | `SMFIC_QUIT_NC` | ignored | the next `SMFIC_CONNECT` is ignored too; the MTA waits until its timeout |
 | every other command, such as `SMFIC_RCPT`, `SMFIC_DATA`, `SMFIC_HEADER`, `SMFIC_EOH`, `SMFIC_BODY`, `SMFIC_BODYEOB`, `SMFIC_CONNECT`, `SMFIC_OPTNEG` | ignored, no reply | the MTA waits for a reply until its timeout |
 
-[ADR 0002](0002-library-runs-the-protocol-handlers-decide.md) decided that rust-milter follows libmilter's division of work. The question is whether it also follows libmilter where libmilter leaves the MTA waiting.
+[ADR 0002](0002-library-runs-the-protocol-handlers-decide.md) decided that miltertrum follows libmilter's division of work. The question is whether it also follows libmilter where libmilter leaves the MTA waiting.
 
 ## Options considered
 
@@ -44,7 +44,7 @@ From `ST_HELO`, only `SMFIC_HELO`, `SMFIC_MAIL`, and `SMFIC_UNKNOWN` fit, plus c
 
 - (a) Copy libmilter and ignore the command. This reproduces the hang at the next `SMFIC_CONNECT`.
 - (b) Treat it as a protocol error and close the connection. `SMFIC_QUIT_NC` stays valid exactly where libmilter accepts it; elsewhere the MTA can reconnect at once.
-- (c) Accept it in any state after option negotiation and reset the session. This allows the most reuse, but every handler would have to drop its per-session state correctly from any point in the conversation. That state handling is hard to get right in application code, and a mistake leaks one SMTP session's data into the next. It also diverges from libmilter, so a client could not use one rule for libmilter and rust-milter servers.
+- (c) Accept it in any state after option negotiation and reset the session. This allows the most reuse, but every handler would have to drop its per-session state correctly from any point in the conversation. That state handling is hard to get right in application code, and a mistake leaks one SMTP session's data into the next. It also diverges from libmilter, so a client could not use one rule for libmilter and miltertrum servers.
 
 ### For every other command
 
@@ -56,7 +56,7 @@ From `ST_HELO`, only `SMFIC_HELO`, `SMFIC_MAIL`, and `SMFIC_UNKNOWN` fit, plus c
 
 Option (b) in both cases: follow libmilter, except where libmilter would leave the MTA waiting.
 
-| Command in a wrong state | rust-milter |
+| Command in a wrong state | miltertrum |
 |---|---|
 | `SMFIC_HELO`, `SMFIC_MAIL`, `SMFIC_UNKNOWN`, and any command that fits from `ST_HELO` under libmilter's transition rules | recover like libmilter: if a message is open, call the handler's `abort` and drop the message state; then process the command as if the state were `ST_HELO` |
 | `SMFIC_ABORT`, `SMFIC_QUIT` | ignore like libmilter: no callback, no reply, no state change |
@@ -64,21 +64,21 @@ Option (b) in both cases: follow libmilter, except where libmilter would leave t
 | every other command | close the connection with a protocol error |
 
 - In `ST_ENDM` and `ST_UNKN`, `SMFIC_QUIT_NC` is valid. The protocol engine ends the session: it calls the handler's `session_end`, drops the session state, and keeps only the negotiated options (session isolation).
-- The recovery check uses the same transition rules as libmilter, including the skipping of stages the handler left out of `events()`, so a command recovers in rust-milter exactly when it recovers in libmilter.
+- The recovery check uses the same transition rules as libmilter, including the skipping of stages the handler left out of `events()`, so a command recovers in miltertrum exactly when it recovers in libmilter.
 - The library's protocol engine enforces all of this. Handlers never see a command that was closed on or ignored.
 
 ## Consequences
 
 Positive:
-- rust-milter behaves like libmilter wherever libmilter's behavior works: the same commands recover, and the same harmless commands are ignored.
+- miltertrum behaves like libmilter wherever libmilter's behavior works: the same commands recover, and the same harmless commands are ignored.
 - No command leaves the MTA waiting for a reply. Where libmilter would hang, the connection closes at once, the MTA applies its failure policy, and it can reconnect.
 - Handler authors never deal with protocol state, and meet `SMFIC_QUIT_NC` only as a `session_end` with `QuitNewConnection`.
-- The milter client uses one reuse rule for libmilter and rust-milter servers. Its reuse policy is `libmilter_compatible` (default) or `never`; there is no `any_state` policy.
+- The milter client uses one reuse rule for libmilter and miltertrum servers. Its reuse policy is `libmilter_compatible` (default) or `never`; there is no `any_state` policy.
 
 Negative:
 - Connection reuse stays limited. A connection is reusable only when the milter ended the last message with `SMFIR_CONTINUE`, or after an unknown command. A milter that ends messages with `SMFIR_ACCEPT` gets a new connection per session.
 - An MTA that sends commands out of order and relies on libmilter's silence to keep the connection open loses the connection instead. Neither Sendmail nor Postfix does this; both follow the state order.
-- An MTA that relies on rust-milter accepting `SMFIC_QUIT_NC` in more states than libmilter does will see closed connections.
+- An MTA that relies on miltertrum accepting `SMFIC_QUIT_NC` in more states than libmilter does will see closed connections.
 - An ignored `SMFIC_QUIT` in a wrong state, for example right after `SMFIC_HELO`, ends the session only when the MTA closes the connection, so the handler's `session_end` reports `ConnectionClosed`, not `Quit`. libmilter behaves the same way: it calls `xxfi_close` at end of file.
 
 Follow-up work:
@@ -87,8 +87,8 @@ Follow-up work:
 
 ## References
 
-- [API reference: Handler, Protocol engine behavior](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html#protocol-engine-behavior)
-- [milter-protocol.md, rust-milter protocol support](../reference/milter-protocol.md#rust-milter-protocol-support)
+- [API reference: Handler, Protocol engine behavior](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html#protocol-engine-behavior)
+- [milter-protocol.md, miltertrum protocol support](../reference/milter-protocol.md#miltertrum-protocol-support)
 - [milter-protocol.md, protocol states](../reference/milter-protocol.md#protocol-states)
 - [milter-client.md, reuse rules](../reference/milter-client.md#reuse-rules)
 - [Connection reuse and session isolation](../explanation/connection-reuse.md)

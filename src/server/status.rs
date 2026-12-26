@@ -20,9 +20,9 @@ use crate::engine::Traffic;
 /// `status()` gives an application without OpenTelemetry the same numbers
 /// ([ADR 0004]).
 ///
-/// [telemetry.md: Attribute values]: https://github.com/photom/rust-milter/blob/main/docs/reference/telemetry.md#attribute-values
-/// [telemetry.md: Status counters]: https://github.com/photom/rust-milter/blob/main/docs/reference/telemetry.md#status-counters
-/// [ADR 0004]: https://github.com/photom/rust-milter/blob/main/docs/adr/0004-metrics-come-from-opentelemetry-and-status.md
+/// [telemetry.md: Attribute values]: https://github.com/photom/miltertrum/blob/main/docs/reference/telemetry.md#attribute-values
+/// [telemetry.md: Status counters]: https://github.com/photom/miltertrum/blob/main/docs/reference/telemetry.md#status-counters
+/// [ADR 0004]: https://github.com/photom/miltertrum/blob/main/docs/adr/0004-metrics-come-from-opentelemetry-and-status.md
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Status {
@@ -42,7 +42,7 @@ pub struct Status {
     /// The current configuration generation, starting at 1
     /// ([hot-reload.md: Logging and metrics]).
     ///
-    /// [hot-reload.md: Logging and metrics]: https://github.com/photom/rust-milter/blob/main/docs/reference/hot-reload.md#logging-and-metrics
+    /// [hot-reload.md: Logging and metrics]: https://github.com/photom/miltertrum/blob/main/docs/reference/hot-reload.md#logging-and-metrics
     pub config_generation: u64,
     /// Connections accepted since `run()` started, rejected ones included.
     pub connections_accepted: u64,

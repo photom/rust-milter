@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use rust_milter::{BindMode, ConfigError, KeepaliveConfig, ServerConfig, TraceCommands};
+use miltertrum::{BindMode, ConfigError, KeepaliveConfig, ServerConfig, TraceCommands};
 
 /// A TOML document with one bind address and `rest` after it.
 fn document(rest: &str) -> String {

@@ -12,7 +12,7 @@
 Three things a connection holds have to be counted:
 
 - Stored macros. The protocol engine keeps the macros of up to ten stages until a later command or the end of the session drops them. A name or value that shares the read buffer it arrived in pins that whole buffer, which can be far larger than the macro after a large frame. Each stored pair also costs 64 bytes of bookkeeping, two `MilterText` values, whatever its length.
-- Decoded strings ([#58](https://github.com/photom/rust-milter/issues/58)). The decoder splits MAIL, RCPT, and macro frames into one `MilterText` per NUL-terminated string. A `MilterText` takes 32 bytes on a 64-bit target and an empty string takes 1 byte on the wire, so a frame of NUL bytes decodes to 32 times its size: 4 MiB for a 128 KB frame. While a vector grows, its old and new buffers exist together, and the peak reaches 48 times. The decoder builds the vector after the frame is complete, when the reservation had already fallen back, and a MAIL or RCPT vector lives through the callback and the reply.
+- Decoded strings ([#58](https://github.com/photom/miltertrum/issues/58)). The decoder splits MAIL, RCPT, and macro frames into one `MilterText` per NUL-terminated string. A `MilterText` takes 32 bytes on a 64-bit target and an empty string takes 1 byte on the wire, so a frame of NUL bytes decodes to 32 times its size: 4 MiB for a 128 KB frame. While a vector grows, its old and new buffers exist together, and the peak reaches 48 times. The decoder builds the vector after the frame is complete, when the reservation had already fallen back, and a MAIL or RCPT vector lives through the callback and the reply.
 - The read buffer. To take a large frame, the read buffer grows to the frame's size. Once the frame was parsed, the reservation fell back to 4 KB, but the buffer kept its allocation: on the next read, the buffer took back the whole allocation. An idle connection could hold 128 KB for up to `timeouts.idle` (2 hours) while `max_memory` counted 4 KB.
 
 ## Options considered
@@ -64,6 +64,6 @@ Negative:
 ## References
 
 - [tcp-server.md, Backpressure](../reference/tcp-server.md#backpressure)
-- [API reference: Handler, Protocol engine behavior](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html#protocol-engine-behavior)
+- [API reference: Handler, Protocol engine behavior](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html#protocol-engine-behavior)
 - [ADR 0013](0013-the-first-packet-is-limited-to-1-kb.md)
-- [Issue #58](https://github.com/photom/rust-milter/issues/58)
+- [Issue #58](https://github.com/photom/miltertrum/issues/58)

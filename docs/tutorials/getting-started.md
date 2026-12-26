@@ -1,8 +1,8 @@
 # Getting started: build your first milter
 
-rust-milter is not on crates.io yet, so this tutorial takes it from its GitHub repository. The API it uses is specified in the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html).
+miltertrum is not on crates.io yet, so this tutorial takes it from its GitHub repository. The API it uses is specified in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html).
 
-In this tutorial you build a milter that adds the header `X-Filtered-By: rust-milter` to every message, and connect it to Postfix.
+In this tutorial you build a milter that adds the header `X-Filtered-By: miltertrum` to every message, and connect it to Postfix.
 
 ## What you need
 
@@ -21,7 +21,7 @@ Add the dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-rust-milter = { git = "https://github.com/photom/rust-milter" }
+miltertrum = { git = "https://github.com/photom/miltertrum" }
 tokio = { version = "1", features = ["full"] }
 tracing-subscriber = "0.3"
 ```
@@ -31,7 +31,7 @@ tracing-subscriber = "0.3"
 Replace `src/main.rs` with the handler. The library runs the protocol with the MTA; the handler only adds the header at end of message.
 
 ```rust
-use rust_milter::{
+use miltertrum::{
     Actions, Decision, EomContext, Handler, HandlerContext, Result, Server, ServerConfig,
 };
 
@@ -53,7 +53,7 @@ impl Handler for HeaderTagger {
     }
 
     async fn end_of_message(&self, ctx: &mut EomContext<Self>) -> Result<Decision> {
-        ctx.add_header("X-Filtered-By", "rust-milter").await?;
+        ctx.add_header("X-Filtered-By", "miltertrum").await?;
         Ok(Decision::Continue)
     }
 }
@@ -66,7 +66,7 @@ Every other callback keeps its default and lets the message continue.
 Add `main` below the handler:
 
 <!-- doctest-setup
-use rust_milter::{Handler, HandlerContext, Server, ServerConfig};
+use miltertrum::{Handler, HandlerContext, Server, ServerConfig};
 
 struct HeaderTagger;
 
@@ -135,7 +135,7 @@ swaks --server 127.0.0.1 --to "$USER@localhost" --from test@void.test
 Open the delivered message, for example in `/var/mail/$USER`. Its headers include:
 
 ```text
-X-Filtered-By: rust-milter
+X-Filtered-By: miltertrum
 ```
 
 ## Next steps

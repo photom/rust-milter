@@ -115,13 +115,13 @@ use crate::{MilterText, ReplyCode, Result};
 /// | Abort | Calls `abort` and drops the message state when a message is open, and ignores `SMFIC_ABORT` outside a message. A message that ends without its final reply or a decision that ends it also gets `abort`: on recovery from a wrong state, on an `SMFIC_MAIL` that starts a new message while one is open, and before `session_end` when the session ends with a message open |
 /// | Session end | Calls `session_end` and drops the session state: on `SMFIC_QUIT` in any state, after `abort` if a message is open, then closes the connection ([`Quit`](SessionEnd::Quit)); on `SMFIC_QUIT_NC` ([`QuitNewConnection`](SessionEnd::QuitNewConnection)); on end of file between frames without `SMFIC_QUIT` ([`ConnectionClosed`](SessionEnd::ConnectionClosed)); before closing the connection for an error, a reset, an end of file in the middle of a frame, or a timeout ([`Error`](SessionEnd::Error)); and when shutdown closes the connection ([`ServerShutdown`](SessionEnd::ServerShutdown)). A forced shutdown closes the connection without calling `abort` or `session_end`. A connection that closes before a session starts, or between `SMFIC_QUIT_NC` and the next session, calls no callback. A panic in a callback ends the session without `abort` or `session_end` ([ADR 0018]) |
 ///
-/// [ADR 0002]: https://github.com/photom/rust-milter/blob/main/docs/adr/0002-library-runs-the-protocol-handlers-decide.md
-/// [ADR 0015]: https://github.com/photom/rust-milter/blob/main/docs/adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md
-/// [ADR 0018]: https://github.com/photom/rust-milter/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
-/// [ADR 0019]: https://github.com/photom/rust-milter/blob/main/docs/adr/0019-a-connection-counts-what-it-holds-until-each-command-ends.md
-/// [ADR 0020]: https://github.com/photom/rust-milter/blob/main/docs/adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md
-/// [tutorial]: https://github.com/photom/rust-milter/blob/main/docs/tutorials/getting-started.md
-/// [telemetry.md: Data that must never be recorded]: https://github.com/photom/rust-milter/blob/main/docs/reference/telemetry.md#data-that-must-never-be-recorded
+/// [ADR 0002]: https://github.com/photom/miltertrum/blob/main/docs/adr/0002-library-runs-the-protocol-handlers-decide.md
+/// [ADR 0015]: https://github.com/photom/miltertrum/blob/main/docs/adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md
+/// [ADR 0018]: https://github.com/photom/miltertrum/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
+/// [ADR 0019]: https://github.com/photom/miltertrum/blob/main/docs/adr/0019-a-connection-counts-what-it-holds-until-each-command-ends.md
+/// [ADR 0020]: https://github.com/photom/miltertrum/blob/main/docs/adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md
+/// [tutorial]: https://github.com/photom/miltertrum/blob/main/docs/tutorials/getting-started.md
+/// [telemetry.md: Data that must never be recorded]: https://github.com/photom/miltertrum/blob/main/docs/reference/telemetry.md#data-that-must-never-be-recorded
 pub trait Handler: Send + Sync + Sized + 'static {
     /// Data kept for one SMTP session.
     ///

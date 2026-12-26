@@ -1,6 +1,6 @@
 # Library architecture
 
-How the rust-milter library is put together and why: its components, their responsibilities and interactions, and the module boundaries. The public API is in the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html) and every setting is in [configuration.md](../reference/configuration.md).
+How the miltertrum library is put together and why: its components, their responsibilities and interactions, and the module boundaries. The public API is in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html) and every setting is in [configuration.md](../reference/configuration.md).
 
 ## Architecture principles
 
@@ -129,7 +129,7 @@ Dependencies: the Connection, Message, and Handler components.
 
 The `Handler` trait is where user business logic plugs in. It has one callback per protocol event, matching libmilter's `xxfi_*` callbacks, and each callback returns a decision. One handler value serves all connections; per-session and per-message data lives in the handler's `Session` and `Message` types, which the protocol engine creates and drops.
 
-The trait itself is specified in the API reference of [`Handler`](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html).
+The trait itself is specified in the API reference of [`Handler`](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html).
 
 ### 7. Configuration
 
@@ -184,7 +184,7 @@ Responsibilities:
 - define typed error enums: `Error`, `ConfigError`, `ReloadError`, `ProtocolError`, `ReplyError`, `AddressError`
 - keep the cause of each error in `source()`
 
-The variants are listed in the API reference of [`Error`](https://photom.github.io/rust-milter/rust_milter/enum.Error.html).
+The variants are listed in the API reference of [`Error`](https://photom.github.io/miltertrum/miltertrum/enum.Error.html).
 
 ### Milter client sample
 
@@ -194,7 +194,7 @@ A reference implementation of the MTA side, with a connection pool, will live in
 
 ```mermaid
 flowchart LR
-    root["rust-milter"]
+    root["miltertrum"]
 
     root --> server
     root --> connection
@@ -371,7 +371,7 @@ The Connection component owns the transport state. The protocol engine owns the 
 ### File descriptors
 
 - one FD per open connection and one per listener
-- the process limit (`ulimit -n`) must leave room for `max_connections` plus the listeners plus 10; rust-milter has no setting of its own for it ([ADR 0012](../adr/0012-no-file-descriptor-limit-setting.md))
+- the process limit (`ulimit -n`) must leave room for `max_connections` plus the listeners plus 10; miltertrum has no setting of its own for it ([ADR 0012](../adr/0012-no-file-descriptor-limit-setting.md))
 - on `EMFILE` or `ENFILE` the accept loop backs off and retries
 
 All limits and defaults are in [configuration.md](../reference/configuration.md).
@@ -429,7 +429,7 @@ Input validation:
 
 ### Attack mitigation
 
-Denial of service: connection limits, timeouts from accept on, and buffer limits. rust-milter does not rate-limit per source; a firewall does that.
+Denial of service: connection limits, timeouts from accept on, and buffer limits. miltertrum does not rate-limit per source; a firewall does that.
 
 Network exposure: the milter protocol has no authentication or encryption. Bind to loopback unless the MTA is on another host, and restrict access with firewall rules when it is.
 
@@ -519,7 +519,7 @@ Performance targets:
 
 ## References
 
-- [API reference](https://photom.github.io/rust-milter/rust_milter/index.html)
+- [API reference](https://photom.github.io/miltertrum/miltertrum/index.html)
 - [Configuration specification](../reference/configuration.md)
 - [TCP server specification](../reference/tcp-server.md)
 - [Milter protocol specification](../reference/milter-protocol.md)

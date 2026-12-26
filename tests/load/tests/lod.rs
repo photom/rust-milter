@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use rust_milter_load::{Milter, Mode, churn};
+use miltertrum_load::{Milter, Mode, churn};
 
 /// The milter under test.
 const LOAD_MILTER: &str = env!("CARGO_BIN_EXE_load-milter");

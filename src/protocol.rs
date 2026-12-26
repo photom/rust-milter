@@ -5,7 +5,7 @@
 //! address families, and the `SMFI_*` versions and flag sets. The values are
 //! listed in [milter-protocol.md: Protocol constants summary].
 //!
-//! [milter-protocol.md: Protocol constants summary]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md#protocol-constants-summary
+//! [milter-protocol.md: Protocol constants summary]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md#protocol-constants-summary
 
 /// Abort the current message.
 pub const SMFIC_ABORT: u8 = b'A';

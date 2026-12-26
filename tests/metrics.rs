@@ -6,7 +6,7 @@ mod support;
 
 use std::process::Command;
 
-use rust_milter::protocol::*;
+use miltertrum::protocol::*;
 use support::TestServer;
 use support::mta::Reach;
 use support::{ContinueAll, Until};
@@ -29,11 +29,11 @@ fn normal_dependencies(otel: bool) -> Vec<String> {
         "--format",
         "{p}",
         "--package",
-        "rust-milter",
+        "miltertrum",
         "--no-default-features",
     ]);
     if otel {
-        command.args(["--features", "rust-milter/otel"]);
+        command.args(["--features", "miltertrum/otel"]);
     }
     let output = command.output().expect("cargo tree runs");
     assert!(
@@ -77,9 +77,9 @@ async fn tel_005_status_counts_a_session() {
     let server = TestServer::start(ContinueAll).await;
     let mut mta = server.mta().await;
     mta.reach(Reach::Rcpt).await;
-    mta.ask_continue(SMFIC_BODYEOB, rust_milter::Bytes::new())
+    mta.ask_continue(SMFIC_BODYEOB, miltertrum::Bytes::new())
         .await;
-    mta.send(SMFIC_QUIT, rust_milter::Bytes::new()).await;
+    mta.send(SMFIC_QUIT, miltertrum::Bytes::new()).await;
     assert!(mta.closes().await);
     support::wait_until(&server.handle, Until::Idle).await;
 
@@ -127,12 +127,12 @@ async fn tel_006_a_kept_listener_keeps_its_counts() {
         support::ports::PortLease::acquire().await,
         support::ports::PortLease::acquire().await,
     );
-    let config = rust_milter::ServerConfig {
+    let config = miltertrum::ServerConfig {
         bind_addresses: vec![a.v4()],
         shutdown: support::quick_shutdown(),
-        ..rust_milter::ServerConfig::default()
+        ..miltertrum::ServerConfig::default()
     };
-    let server = rust_milter::Server::builder()
+    let server = miltertrum::Server::builder()
         .config(config.clone())
         .handler(ContinueAll::new)
         .build()
@@ -145,12 +145,12 @@ async fn tel_006_a_kept_listener_keeps_its_counts() {
     mta.close().await;
     support::wait_until(&handle, Until::Idle).await;
 
-    let moved = rust_milter::ServerConfig {
+    let moved = miltertrum::ServerConfig {
         bind_addresses: vec![a.v4(), b.v4()],
         ..config
     };
     handle
-        .reload_with_config(rust_milter::Reloaded {
+        .reload_with_config(miltertrum::Reloaded {
             server: moved,
             app: (),
         })
@@ -172,12 +172,12 @@ mod otel {
     use std::io;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
-    use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
-    use rust_milter::{
+    use miltertrum::{
         Bytes, Decision, EomContext, Handler, MessageContext, MilterText, Reloaded, Result, Server,
         ServerConfig, ServerHandle,
     };
+    use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
+    use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
     use support::mta::{Mta, connect_data, strings};
     use support::ports::PortLease;
 
@@ -223,7 +223,7 @@ mod otel {
             let mut points = Vec::new();
             for resource in exported.iter().rev().take(1) {
                 for scope in resource.scope_metrics() {
-                    assert_eq!(scope.scope().name(), "rust-milter");
+                    assert_eq!(scope.scope().name(), "miltertrum");
                     assert_eq!(scope.scope().version(), Some(env!("CARGO_PKG_VERSION")));
                     for metric in scope.metrics() {
                         points.extend(points_of(metric));
@@ -770,7 +770,7 @@ mod otel {
         results: std::sync::Arc<std::sync::Mutex<Vec<ServerConfig>>>,
     }
 
-    impl rust_milter::ReloadLoader<()> for PreparedLoader {
+    impl miltertrum::ReloadLoader<()> for PreparedLoader {
         type Error = io::Error;
 
         async fn load(&self) -> io::Result<Reloaded<()>> {
@@ -914,7 +914,7 @@ mod otel {
         }
 
         async fn end_of_message(&self, _ctx: &mut EomContext<Self>) -> Result<Decision> {
-            let reply = rust_milter::ReplyCode::new(550, Some("5.7.1"), "marker-reply-text")
+            let reply = miltertrum::ReplyCode::new(550, Some("5.7.1"), "marker-reply-text")
                 .expect("a valid reply");
             Ok(Decision::Reply(reply))
         }

@@ -6,8 +6,8 @@ mod support;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, ConnectDecision, ConnectInfo, Handler, Result, Server, ServerConfig, SessionContext,
 };
 use support::logs::Logs;
@@ -297,7 +297,7 @@ impl Handler for SlowHelo {
     async fn helo(
         &self,
         _ctx: &mut SessionContext<Self>,
-        _name: &rust_milter::MilterText,
+        _name: &miltertrum::MilterText,
     ) -> Result<ConnectDecision> {
         self.0.push("helo");
         tokio::time::sleep(Duration::from_millis(200)).await;

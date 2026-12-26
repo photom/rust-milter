@@ -5,8 +5,8 @@ mod support;
 
 use std::time::Duration;
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Actions, BodyDecision, Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Error,
     Handler, MessageContext, MilterText, ReplyCode, Result, SessionContext, SessionEnd,
 };

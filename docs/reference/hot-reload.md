@@ -1,6 +1,6 @@
 # Configuration hot reload specification
 
-Reloading the server configuration while rust-milter keeps running, triggered by `SIGHUP` or by an API call, without dropping MTA connections.
+Reloading the server configuration while miltertrum keeps running, triggered by `SIGHUP` or by an API call, without dropping MTA connections.
 
 ## Contents
 
@@ -19,7 +19,7 @@ Reloading the server configuration while rust-milter keeps running, triggered by
 
 ## Scope
 
-rust-milter never reads a configuration file itself. The application registers a loader. On `SIGHUP` the server calls the loader, validates the result, and applies it. Why reload works this way is explained in [Configuration snapshots and reload](../explanation/configuration-and-reload.md).
+miltertrum never reads a configuration file itself. The application registers a loader. On `SIGHUP` the server calls the loader, validates the result, and applies it. Why reload works this way is explained in [Configuration snapshots and reload](../explanation/configuration-and-reload.md).
 
 In scope:
 - reloading `ServerConfig` (see [configuration.md](configuration.md))
@@ -37,7 +37,7 @@ Out of scope:
 flowchart LR
     sighup["SIGHUP"]
     api["ServerHandle::reload()"]
-    subgraph server["rust-milter server"]
+    subgraph server["miltertrum server"]
         direction TB
         coord["Reload coordinator<br/>(one reload at a time)"]
         loader["Reload loader<br/>(registered by the application)"]
@@ -164,7 +164,7 @@ Handlers read the application configuration through a `ConfigWatch<A>`, a thin w
 
 Read it once per SMTP session (in the `connect` callback) or once per message (in the `mail` callback), and keep that `Arc` in the handler's `Session` or `Message` value. A message then sees one consistent configuration, even if a reload happens halfway through it.
 
-The application configuration follows the same isolation rule as the rest of rust-milter: it holds settings, never data from an SMTP session.
+The application configuration follows the same isolation rule as the rest of miltertrum: it holds settings, never data from an SMTP session.
 
 ## Concurrency rules
 
@@ -177,11 +177,11 @@ The application configuration follows the same isolation rule as the rest of rus
 
 ## API
 
-The reload API is specified in the API reference: [`ReloadLoader`](https://photom.github.io/rust-milter/rust_milter/trait.ReloadLoader.html), [`ServerBuilder::reload_with`](https://photom.github.io/rust-milter/rust_milter/struct.ServerBuilder.html#method.reload_with), [`ServerHandle::reload`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html#method.reload), [`reload_with_config`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html#method.reload_with_config), [`config_watch`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html#method.config_watch), [`config_generation`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html#method.config_generation), and the [`ReloadReport`](https://photom.github.io/rust-milter/rust_milter/struct.ReloadReport.html) and [`ReloadError`](https://photom.github.io/rust-milter/rust_milter/enum.ReloadError.html) types.
+The reload API is specified in the API reference: [`ReloadLoader`](https://photom.github.io/miltertrum/miltertrum/trait.ReloadLoader.html), [`ServerBuilder::reload_with`](https://photom.github.io/miltertrum/miltertrum/struct.ServerBuilder.html#method.reload_with), [`ServerHandle::reload`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html#method.reload), [`reload_with_config`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html#method.reload_with_config), [`config_watch`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html#method.config_watch), [`config_generation`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html#method.config_generation), and the [`ReloadReport`](https://photom.github.io/miltertrum/miltertrum/struct.ReloadReport.html) and [`ReloadError`](https://photom.github.io/miltertrum/miltertrum/enum.ReloadError.html) types.
 
 ## Errors
 
-The reload errors are the variants of [`ReloadError`](https://photom.github.io/rust-milter/rust_milter/enum.ReloadError.html). Every one of them leaves the server running with the previous generation; none ends `Server::run()`.
+The reload errors are the variants of [`ReloadError`](https://photom.github.io/miltertrum/miltertrum/enum.ReloadError.html). Every one of them leaves the server running with the previous generation; none ends `Server::run()`.
 
 A loader that panics fails the reload with `ReloadError::Load`, as a loader that returns an error does. The coordinator keeps running, and later reloads run as usual ([ADR 0018](../adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md)).
 

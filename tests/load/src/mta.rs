@@ -5,8 +5,8 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use bytes::{BufMut, Bytes, BytesMut};
-use rust_milter::Frame;
-use rust_milter::protocol::*;
+use miltertrum::Frame;
+use miltertrum::protocol::*;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -26,7 +26,7 @@ pub enum Failure {
     /// No reply came within [`REPLY_WAIT`].
     Timeout,
     /// The milter sent a frame the generator cannot parse.
-    BadFrame(rust_milter::Error),
+    BadFrame(miltertrum::Error),
     /// The milter answered `command` with `reply` instead of the expected
     /// reply.
     Unexpected {

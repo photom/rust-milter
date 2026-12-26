@@ -6,7 +6,7 @@
 
 ## Context
 
-Before the OpenTelemetry design existed, the library architecture listed a possible "metrics collector trait": a trait the application implements, with one method per event, such as a connection accepted or a reply sent. rust-milter would call it on every event, and the application would forward the numbers to any backend.
+Before the OpenTelemetry design existed, the library architecture listed a possible "metrics collector trait": a trait the application implements, with one method per event, such as a connection accepted or a reply sent. miltertrum would call it on every event, and the application would forward the numbers to any backend.
 
 The telemetry design now gives two ways to get metrics:
 - OpenTelemetry instruments behind the `otel` feature. The OpenTelemetry Collector forwards them to Prometheus and most other backends.
@@ -24,7 +24,7 @@ Some applications avoid the OpenTelemetry crates, which are still at 0.x and oft
 
 ## Decision
 
-Option (b). rust-milter has no metrics collector trait, and none is planned.
+Option (b). miltertrum has no metrics collector trait, and none is planned.
 
 - The trait would duplicate what the instruments and `status()` already provide.
 - It would add a public trait that must stay stable after 1.0.

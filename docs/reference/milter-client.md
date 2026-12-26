@@ -1,8 +1,8 @@
 # Milter client sample: design reference
 
-Status: reference sample, not part of the product. The sample will live in `examples/milter_client/` of this repository. CI builds it, it is not published to crates.io, and the rust-milter library does not export its types. This document records its design as a reference.
+Status: reference sample, not part of the product. The sample will live in `examples/milter_client/` of this repository. CI builds it, it is not published to crates.io, and the miltertrum library does not export its types. This document records its design as a reference.
 
-The MTA side of the Milter protocol for rust-milter: a client that talks to milter servers, and a pool that keeps those connections open and reuses them across SMTP sessions with `SMFIC_QUIT_NC`.
+The MTA side of the Milter protocol for miltertrum: a client that talks to milter servers, and a pool that keeps those connections open and reuses them across SMTP sessions with `SMFIC_QUIT_NC`.
 
 ## Contents
 
@@ -23,19 +23,19 @@ The MTA side of the Milter protocol for rust-milter: a client that talks to milt
 
 ## Scope
 
-rust-milter is a milter server: an MTA connects to it. The sample described here plays the MTA's role, using only the library's public protocol types (`Frame`, `Command`, `Reply`). It is a reference for:
+miltertrum is a milter server: an MTA connects to it. The sample described here plays the MTA's role, using only the library's public protocol types (`Frame`, `Command`, `Reply`). It is a reference for:
 - authors of MTAs and SMTP servers in Rust who want to call existing milters
 - authors of milter proxies
 - test harnesses that drive a milter without running Sendmail or Postfix
 
 In scope:
 - one client per milter endpoint, over TCP (IPv4 and IPv6)
-- protocol versions 2 through 6, the same range as the rust-milter server
+- protocol versions 2 through 6, the same range as the miltertrum server
 - connection reuse with `SMFIC_QUIT_NC`, only where it is safe
 - timeouts and failure handling equivalent to Sendmail's and Postfix's
 
 Out of scope:
-- Unix domain sockets, which rust-milter supports neither as a server nor as a client. A milter that listens only on a Unix socket must be configured to listen on TCP before the client can reach it.
+- Unix domain sockets, which miltertrum supports neither as a server nor as a client. A milter that listens only on a Unix socket must be configured to listen on TCP before the client can reach it.
 - running several milters in sequence (a milter chain). The program that uses the client creates one client per milter and calls them in order, as Sendmail and Postfix do in their own code.
 - configuration reload. A program that uses the client builds a new client to change its settings and shuts down the old one; sessions in progress finish on the old client.
 - applying message modifications. The client returns them; the application applies them to its own queue file.
@@ -56,7 +56,7 @@ flowchart LR
         pool --> conn
         session --> conn
     end
-    milter["Milter server<br/>(libmilter, rust-milter, other)"]
+    milter["Milter server<br/>(libmilter, miltertrum, other)"]
     app -->|"session()"| mc
     app -->|"connect, helo, mail, rcpt,<br/>header, body, eom"| session
     conn <-->|"Milter protocol over TCP"| milter
@@ -277,7 +277,7 @@ How the design enforces this:
 5. One trust domain per pool. Connections are reused only within one `MilterClient`: one endpoint and one configuration. An application that serves separate trust domains, such as tenants, must create one `MilterClient` per domain. The pool never moves a connection between clients.
 6. Logging. Each session gets a new `session_id`. Log lines and metrics of one session never carry fields from another; only `conn_id` is shared, on purpose.
 
-The milter must also forget the previous session. On `SMFIC_QUIT_NC`, libmilter calls `xxfi_close` and clears all stored macros. The rust-milter server does the same: its protocol engine calls the handler's `session_end`, drops the handler's `Session` value and every macro value, and keeps only the negotiated options. A milter that keeps session data in its own global state, keyed by connection, can still leak it across sessions. The client cannot detect this. `reuse_policy = never` turns reuse off.
+The milter must also forget the previous session. On `SMFIC_QUIT_NC`, libmilter calls `xxfi_close` and clears all stored macros. The miltertrum server does the same: its protocol engine calls the handler's `session_end`, drops the handler's `Session` value and every macro value, and keeps only the negotiated options. A milter that keeps session data in its own global state, keyed by connection, can still leak it across sessions. The client cannot detect this. `reuse_policy = never` turns reuse off.
 
 ## Pool behavior
 
@@ -292,7 +292,7 @@ The milter can close an idle connection at any time, for example on its own idle
 Sizing and maintenance:
 - `min_idle` connections are opened in the background and kept ready.
 - A background task closes idle connections older than `max_idle_time`, and any connection older than `max_lifetime`.
-- `max_idle_time` must be shorter than the milter's own idle timeout: 7210 seconds by default for both a rust-milter server and libmilter (`MI_TIMEOUT`). The default of 60 seconds is well below it.
+- `max_idle_time` must be shorter than the milter's own idle timeout: 7210 seconds by default for both a miltertrum server and libmilter (`MI_TIMEOUT`). The default of 60 seconds is well below it.
 
 A connection carries one SMTP session at a time. The Milter protocol is strictly sequential, so the pool never multiplexes sessions on one socket.
 
@@ -322,7 +322,7 @@ The timeout defaults follow Postfix (`milter_connect_timeout`, `milter_command_t
 
 ## API
 
-These types belong to the sample and are not exported by the rust-milter library. `MilterClient::builder()` takes the settings in [Configuration](#configuration), and `build()` returns the client.
+These types belong to the sample and are not exported by the miltertrum library. `MilterClient::builder()` takes the settings in [Configuration](#configuration), and `build()` returns the client.
 
 | Method | Async | Returns | Description |
 |--------|-------|---------|-------------|
@@ -402,14 +402,14 @@ Unit tests:
 
 Integration tests:
 - against a libmilter milter built from the Sendmail source: reuse after an end-of-message `SMFIR_CONTINUE`, no reuse after `SMFIR_ACCEPT`, and no hang in either case
-- against a rust-milter server: the same reuse results as against libmilter, and a connection closed by the server when `SMFIC_QUIT_NC` arrives in a wrong state
+- against a miltertrum server: the same reuse results as against libmilter, and a connection closed by the server when `SMFIC_QUIT_NC` arrives in a wrong state
 - the milter closing an idle connection, and the single retry on a reused connection
 - pool exhaustion and `checkout_timeout`
 - shutdown with idle and in-use connections
 - `Session` dropped without `end()`
 - isolation on a reused connection: the milter receives no macro value, envelope data, or header from the previous session, and the second session's replies match only its own commands
 - a leftover unread reply at `end()` closes the connection, and the next session gets a new one
-- the rust-milter server on `SMFIC_QUIT_NC`: the handler's per-session state and all macro values are gone before the next `SMFIC_CONNECT`
+- the miltertrum server on `SMFIC_QUIT_NC`: the handler's per-session state and all macro values are gone before the next `SMFIC_CONNECT`
 
 Load tests:
 - 1000 sessions per second through a pool of 32 connections, with reuse rate and checkout latency reported

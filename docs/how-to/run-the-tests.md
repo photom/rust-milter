@@ -37,7 +37,7 @@ cargo test --doc
 
 ```sh
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
-cargo run -p rust-milter-docs --no-default-features --bin check-links -- target/doc
+cargo run -p miltertrum-docs --no-default-features --bin check-links -- target/doc
 ```
 
 Each broken link prints as `path:line: target: reason`. The rules are in [test-environment.md: Link check](../reference/test-environment.md#link-check).
@@ -47,14 +47,14 @@ Each broken link prints as `path:line: target: reason`. The rules are in [test-e
 The style check reports closures, `Fn` bounds, and function pointer types outside the exceptions of [ADR 0017](../adr/0017-rust-code-is-written-in-a-procedural-style.md):
 
 ```sh
-cargo test -p rust-milter-style
+cargo test -p miltertrum-style
 ```
 
 A plain `cargo clippy` does not report the disallowed methods of `clippy.toml`. To see them, run Clippy with the lint turned on and pass its output to the `disallowed-methods` binary, which skips the calls that a `derive` attribute generates:
 
 ```sh
 cargo clippy --workspace --all-targets --all-features --message-format=short -- -W clippy::disallowed_methods 2> /tmp/clippy-style.txt
-cargo run -p rust-milter-style --bin disallowed-methods -- /tmp/clippy-style.txt
+cargo run -p miltertrum-style --bin disallowed-methods -- /tmp/clippy-style.txt
 ```
 
 ## Run the suite with cargo-nextest
@@ -75,10 +75,10 @@ Run the same checks as CI, except the interoperability tests, the load and chaos
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy --workspace --all-targets --all-features --message-format=short -- -W clippy::disallowed_methods 2> /tmp/clippy-style.txt
-cargo run -p rust-milter-style --bin disallowed-methods -- /tmp/clippy-style.txt
-cargo +1.85 check -p rust-milter --lib --all-features
+cargo run -p miltertrum-style --bin disallowed-methods -- /tmp/clippy-style.txt
+cargo +1.85 check -p miltertrum --lib --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
-cargo run -p rust-milter-docs --no-default-features --bin check-links -- target/doc
+cargo run -p miltertrum-docs --no-default-features --bin check-links -- target/doc
 cargo deny --all-features check
 ```
 
@@ -86,7 +86,7 @@ The MSRV check needs the 1.85 toolchain (`rustup toolchain install 1.85`), and t
 
 ## Run the interoperability tests
 
-The interoperability tests run rust-milter behind real Postfix and Sendmail, in a Docker Compose stack. You need Docker with Compose v2.
+The interoperability tests run miltertrum behind real Postfix and Sendmail, in a Docker Compose stack. You need Docker with Compose v2.
 
 1. Build the stack and run every interoperability test:
 
@@ -98,7 +98,7 @@ The interoperability tests run rust-milter behind real Postfix and Sendmail, in 
 
    ```sh
    docker compose -f tests/interop/compose.yaml run --build --rm runner \
-     cargo test -p rust-milter-interop -- --ignored --test-threads=1 int_011
+     cargo test -p miltertrum-interop -- --ignored --test-threads=1 int_011
    ```
 
 3. Read the MTA logs when a test fails:
@@ -128,14 +128,14 @@ The load and chaos tests run a release build of the milter under sustained load 
 2. Run them in the short mode, as pull requests do, with the load scenarios cut to a few minutes:
 
    ```sh
-   RUST_MILTER_LOAD_SHORT=on docker compose -f tests/load/compose.yaml run --build --rm runner
+   MILTERTRUM_LOAD_SHORT=on docker compose -f tests/load/compose.yaml run --build --rm runner
    ```
 
 3. Run one scenario, for example LOD-002:
 
    ```sh
    docker compose -f tests/load/compose.yaml run --build --rm runner \
-     cargo test -p rust-milter-load --release -- --ignored --test-threads=1 --nocapture lod_002
+     cargo test -p miltertrum-load --release -- --ignored --test-threads=1 --nocapture lod_002
    ```
 
 4. Remove the stack when you are done:
@@ -147,7 +147,7 @@ The load and chaos tests run a release build of the milter under sustained load 
 On Linux, a scenario that needs neither a partition nor a lowered file descriptor limit also runs without Docker:
 
 ```sh
-RUST_MILTER_LOAD_SHORT=on cargo test -p rust-milter-load --release -- --ignored --test-threads=1 lod_002
+MILTERTRUM_LOAD_SHORT=on cargo test -p miltertrum-load --release -- --ignored --test-threads=1 lod_002
 ```
 
 The stack and its rules are described in [test-environment.md](../reference/test-environment.md#load-and-chaos-environment).
@@ -157,13 +157,13 @@ The stack and its rules are described in [test-environment.md](../reference/test
 Skip them on a machine without IPv6:
 
 ```sh
-RUST_MILTER_TEST_IPV6=off cargo test
+MILTERTRUM_TEST_IPV6=off cargo test
 ```
 
 Make them fail, not skip, when IPv6 is missing, for example in CI where IPv6 must work:
 
 ```sh
-RUST_MILTER_TEST_IPV6=on cargo test
+MILTERTRUM_TEST_IPV6=on cargo test
 ```
 
 ## Move the test ports
@@ -171,7 +171,7 @@ RUST_MILTER_TEST_IPV6=on cargo test
 If another program on your machine uses ports 61000 to 61009, move the range:
 
 ```sh
-RUST_MILTER_TEST_PORT_BASE=62000 cargo test
+MILTERTRUM_TEST_PORT_BASE=62000 cargo test
 ```
 
 On macOS and the BSDs the operating system may assign these ports to outgoing connections. If tests fail with "address in use" there, move the range above the busy ports the same way.

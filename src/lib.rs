@@ -1,6 +1,6 @@
 //! An asynchronous Milter protocol server library for Sendmail and Postfix.
 //!
-//! rust-milter runs the Milter protocol with the MTA and calls a [`Handler`]
+//! miltertrum runs the Milter protocol with the MTA and calls a [`Handler`]
 //! once per protocol event, following libmilter's callback model: the library
 //! runs the protocol, and the handler decides ([ADR 0002]). An application
 //! implements [`Handler`], builds a [`Server`] with [`Server::builder`], and
@@ -42,7 +42,7 @@
 //!
 //! # Async and cancellation
 //!
-//! rust-milter runs on Tokio, in a runtime the application creates. Both the
+//! miltertrum runs on Tokio, in a runtime the application creates. Both the
 //! multi-threaded and the current-thread runtime work. Use the multi-threaded
 //! one in production, so that connections run on every core. Other async
 //! runtimes are not supported.
@@ -61,7 +61,7 @@
 //!
 //! # Versioning and stability
 //!
-//! rust-milter follows semantic versioning: a breaking change bumps MAJOR, a
+//! miltertrum follows semantic versioning: a breaking change bumps MAJOR, a
 //! new feature MINOR, and a fix PATCH. Before 1.0, any API can change. From
 //! 1.0, the public types, traits, method signatures, error variants, and
 //! configuration fields are stable.
@@ -138,18 +138,18 @@
 //! New traits will come with default method implementations where possible,
 //! and optional functionality will sit behind Cargo features.
 //!
-//! [ADR 0002]: https://github.com/photom/rust-milter/blob/main/docs/adr/0002-library-runs-the-protocol-handlers-decide.md
-//! [ADR 0020]: https://github.com/photom/rust-milter/blob/main/docs/adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md
-//! [tutorial]: https://github.com/photom/rust-milter/blob/main/docs/tutorials/getting-started.md
-//! [how-to guides]: https://github.com/photom/rust-milter/tree/main/docs/how-to
-//! [Library architecture]: https://github.com/photom/rust-milter/blob/main/docs/explanation/architecture.md
-//! [configuration.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md
-//! [configuration.md: File format]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#file-format-serde-feature
-//! [telemetry.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/telemetry.md
-//! [milter-protocol.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md
-//! [milter-protocol.md: Symbol list]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md#symbol-list-in-option-negotiation-optional
-//! [milter-client.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-client.md
-//! [Deploy a milter in production]: https://github.com/photom/rust-milter/blob/main/docs/how-to/deploy-a-milter-in-production.md
+//! [ADR 0002]: https://github.com/photom/miltertrum/blob/main/docs/adr/0002-library-runs-the-protocol-handlers-decide.md
+//! [ADR 0020]: https://github.com/photom/miltertrum/blob/main/docs/adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md
+//! [tutorial]: https://github.com/photom/miltertrum/blob/main/docs/tutorials/getting-started.md
+//! [how-to guides]: https://github.com/photom/miltertrum/tree/main/docs/how-to
+//! [Library architecture]: https://github.com/photom/miltertrum/blob/main/docs/explanation/architecture.md
+//! [configuration.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md
+//! [configuration.md: File format]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#file-format-serde-feature
+//! [telemetry.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/telemetry.md
+//! [milter-protocol.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md
+//! [milter-protocol.md: Symbol list]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md#symbol-list-in-option-negotiation-optional
+//! [milter-client.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-client.md
+//! [Deploy a milter in production]: https://github.com/photom/miltertrum/blob/main/docs/how-to/deploy-a-milter-in-production.md
 
 mod config;
 mod engine;

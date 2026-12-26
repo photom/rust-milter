@@ -6,7 +6,7 @@
 
 ## Context
 
-The interoperability scenarios (`INT`) run rust-milter behind real Postfix and Sendmail. The protocol reference was checked against the sources of Postfix 3.12 and Sendmail 8.19.0.2. Linux distributions ship older releases of both MTAs.
+The interoperability scenarios (`INT`) run miltertrum behind real Postfix and Sendmail. The protocol reference was checked against the sources of Postfix 3.12 and Sendmail 8.19.0.2. Linux distributions ship older releases of both MTAs.
 
 Three questions needed answers: which MTA builds to test against, how to drive the tests, and when CI runs them.
 
@@ -35,7 +35,7 @@ CI trigger:
 ## Consequences
 
 Positive:
-- The packaged MTAs are what most operators run, so the tests check the versions rust-milter meets in production.
+- The packaged MTAs are what most operators run, so the tests check the versions miltertrum meets in production.
 - The images build in seconds from packages, which keeps a run on every pull request affordable.
 - A protocol regression fails the pull request that causes it.
 - Scenario IDs, assertions, and test helpers stay in one language with the rest of the suite.

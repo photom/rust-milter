@@ -6,7 +6,7 @@
 
 ## Context
 
-A rust-milter handler can be designed in two ways:
+A miltertrum handler can be designed in two ways:
 
 - (A) The handler receives raw protocol frames on its connection and implements the protocol itself: option negotiation, state checks, which commands get a reply, which replies each stage allows, encoding replies, and clearing state at the end of messages and sessions. The library provides only transport (sockets, timeouts, frame parsing) and the `SMFIC_QUIT_NC` check from [ADR 0001](0001-commands-in-wrong-state-recover-like-libmilter-or-close.md).
 - (B) The library runs the protocol conversation, and the handler implements one callback per event (connect, HELO, MAIL, RCPT, header, body, end of message, and so on), each returning a decision.
@@ -55,7 +55,7 @@ Effect on earlier decisions:
 
 ## References
 
-- [API reference: Handler](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html)
+- [API reference: Handler](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html)
 - [Library architecture](../explanation/architecture.md)
 - [milter-protocol.md](../reference/milter-protocol.md)
 - Sendmail 8.19.0.2 source: `libmilter/engine.c` (`mi_engine`, `st_optionneg`, `sendreply`, `mi_sendok`), `libmilter/listener.c`, `libmilter/smfi.c`, `include/libmilter/mfapi.h`, `libmilter/docs/api.html`

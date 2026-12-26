@@ -33,9 +33,9 @@ jobs:
           persist-credentials: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # The library alone, with the features the API reference documents.
-      # test-support holds hooks for rust-milter's own tests and stays out.
-      - run: cargo doc -p rust-milter --no-deps --features otel,serde
-      - run: cargo run -p rust-milter-docs --no-default-features --bin check-links -- target/doc
+      # test-support holds hooks for miltertrum's own tests and stays out.
+      - run: cargo doc -p miltertrum --no-deps --features otel,serde
+      - run: cargo run -p miltertrum-docs --no-default-features --bin check-links -- target/doc
       - name: Assemble the site
         run: |
           mkdir -p _site

@@ -68,8 +68,8 @@ const FIRST_GENERATION: u64 = 1;
 /// The rules for listeners, connections, and shutdown are in
 /// [tcp-server.md], and the settings in [configuration.md].
 ///
-/// [tcp-server.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/tcp-server.md
-/// [configuration.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md
+/// [tcp-server.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/tcp-server.md
+/// [configuration.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md
 pub struct Server<H, A = ()> {
     handler: Arc<H>,
     handle: ServerHandle<A>,
@@ -115,7 +115,7 @@ impl Server<(), ()> {
 /// The settings that only the builder takes, and that a reload cannot
 /// change, are in [configuration.md: Builder-only settings].
 ///
-/// [configuration.md: Builder-only settings]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#builder-only-settings
+/// [configuration.md: Builder-only settings]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#builder-only-settings
 pub struct ServerBuilder<H, A = (), F = ()> {
     config: ServerConfig,
     app: A,
@@ -850,8 +850,8 @@ impl<A> ServerHandle<A> {
     /// status counters behind the metrics of [telemetry.md: Metrics].
     /// Reading it takes no lock on the connection path.
     ///
-    /// [tcp-server.md: Health check]: https://github.com/photom/rust-milter/blob/main/docs/reference/tcp-server.md#health-check
-    /// [telemetry.md: Metrics]: https://github.com/photom/rust-milter/blob/main/docs/reference/telemetry.md#metrics
+    /// [tcp-server.md: Health check]: https://github.com/photom/miltertrum/blob/main/docs/reference/tcp-server.md#health-check
+    /// [telemetry.md: Metrics]: https://github.com/photom/miltertrum/blob/main/docs/reference/telemetry.md#metrics
     pub fn status(&self) -> Status {
         self.inner.counters.snapshot(self.inner.watch.generation())
     }
@@ -880,7 +880,7 @@ impl<A> ServerHandle<A> {
     /// other [`ReloadError`] variants say why a reload failed. The procedure
     /// is in [hot-reload.md].
     ///
-    /// [hot-reload.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/hot-reload.md
+    /// [hot-reload.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/hot-reload.md
     pub async fn reload(&self) -> std::result::Result<ReloadReport, ReloadError> {
         let outcome = self.load().await;
         self.counted(outcome)
@@ -983,7 +983,7 @@ impl<A> HandlerContext<A> {
 /// and `per_connection_buffer` from its configuration snapshot
 /// ([tcp-server.md]).
 ///
-/// [tcp-server.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/tcp-server.md
+/// [tcp-server.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/tcp-server.md
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ConnectionInfo {
