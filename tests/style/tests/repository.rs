@@ -1,7 +1,7 @@
 //! The style check on the Rust files of the repository. The scenarios are
 //! in `docs/testing/style.md`.
 
-use rust_milter_style::{Scan, repository_root, rust_files, scan};
+use miltertrum_style::{Scan, repository_root, rust_files, scan};
 
 /// Every Rust file of the repository with its scan.
 fn scans() -> Vec<(String, Scan)> {

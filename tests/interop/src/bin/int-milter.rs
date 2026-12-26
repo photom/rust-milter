@@ -7,8 +7,8 @@
 
 use std::process::ExitCode;
 
-use rust_milter::{Handler, ReloadLoader, Reloaded, Server, ServerConfig};
-use rust_milter_interop::Milter;
+use miltertrum::{Handler, ReloadLoader, Reloaded, Server, ServerConfig};
+use miltertrum_interop::Milter;
 
 /// Implements no callback, so every stage continues.
 struct Continues;

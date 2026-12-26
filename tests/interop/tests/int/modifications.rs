@@ -1,7 +1,7 @@
 //! Message modifications: INT-020 to INT-022.
 
-use rust_milter::{Actions, Decision, EomContext, Handler, Result};
-use rust_milter_interop::{Mail, Milter, Mta, Smtp, sink};
+use miltertrum::{Actions, Decision, EomContext, Handler, Result};
+use miltertrum_interop::{Mail, Milter, Mta, Smtp, sink};
 
 /// Makes every kind of change at the end of each message.
 struct ChangesEverything;

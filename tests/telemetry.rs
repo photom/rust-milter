@@ -10,17 +10,17 @@ mod support;
 use std::sync::{Once, OnceLock};
 use std::time::{Duration, SystemTime};
 
+use miltertrum::protocol::*;
+use miltertrum::{
+    Actions, Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Handler, MessageContext,
+    MilterText, ReplyCode, Result, SessionContext, TraceCommands,
+};
 use opentelemetry::logs::AnyValue;
 use opentelemetry::trace::{SpanId, SpanKind, Status, TraceId, TracerProvider as _};
 use opentelemetry::{KeyValue, Value};
 use opentelemetry_appender_tracing::layer::OpenTelemetryTracingBridge;
 use opentelemetry_sdk::logs::{InMemoryLogExporter, SdkLoggerProvider};
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider, SpanData};
-use rust_milter::protocol::*;
-use rust_milter::{
-    Actions, Bytes, ConnectDecision, ConnectInfo, Decision, EomContext, Handler, MessageContext,
-    MilterText, ReplyCode, Result, SessionContext, TraceCommands,
-};
 use support::mta::{Mta, Reach, connect_data, macro_data, strings};
 use support::{ContinueAll, TestServer};
 use tracing_opentelemetry::OpenTelemetrySpanExt;

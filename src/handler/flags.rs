@@ -109,7 +109,7 @@ flag_set! {
     /// Each flag's value is the matching `SMFIF_*` flag, as listed in
     /// [milter-protocol.md: Action flags].
     ///
-    /// [milter-protocol.md: Action flags]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md#action-flags-smfif_
+    /// [milter-protocol.md: Action flags]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md#action-flags-smfif_
     Actions {
         /// [`add_header`](crate::EomContext::add_header) and
         /// [`insert_header`](crate::EomContext::insert_header)
@@ -156,9 +156,9 @@ flag_set! {
     /// [Keep the leading space of header values] shows how to request the
     /// option.
     ///
-    /// [milter-protocol.md: Headers and body]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md#headers-and-body
-    /// [Whitespace in header values]: https://github.com/photom/rust-milter/blob/main/docs/explanation/header-whitespace.md
-    /// [Keep the leading space of header values]: https://github.com/photom/rust-milter/blob/main/docs/how-to/keep-the-leading-space-of-header-values.md
+    /// [milter-protocol.md: Headers and body]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md#headers-and-body
+    /// [Whitespace in header values]: https://github.com/photom/miltertrum/blob/main/docs/explanation/header-whitespace.md
+    /// [Keep the leading space of header values]: https://github.com/photom/miltertrum/blob/main/docs/how-to/keep-the-leading-space-of-header-values.md
     ProtocolOptions {
         /// `SMFIP_HDR_LEADSPC`. While it is in force,
         /// [`Handler::header`](crate::Handler::header) receives each value as

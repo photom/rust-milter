@@ -12,8 +12,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     BindMode, Bytes, CancellationToken, ConfigError, ConfigWatch, Decision, EomContext, Handler,
     MessageContext, MilterText, ReloadError, ReloadLoader, Reloaded, Result, Server, ServerBuilder,
     ServerConfig, ServerHandle,
@@ -914,7 +914,7 @@ async fn rld_046_a_reload_before_run_waits_for_the_listeners() {
 
 #[cfg(feature = "test-support")]
 mod sockets {
-    use rust_milter::{ConnectDecision, ConnectInfo, KeepaliveConfig, SessionContext, SessionEnd};
+    use miltertrum::{ConnectDecision, ConnectInfo, KeepaliveConfig, SessionContext, SessionEnd};
     use support::mta::Reach;
 
     use super::*;
@@ -1011,9 +1011,9 @@ mod sockets {
             &self,
             ctx: &mut MessageContext<Self>,
             _chunk: Bytes,
-        ) -> Result<rust_milter::BodyDecision> {
+        ) -> Result<miltertrum::BodyDecision> {
             self.read("body", ctx);
-            Ok(rust_milter::BodyDecision::Continue)
+            Ok(miltertrum::BodyDecision::Continue)
         }
 
         async fn end_of_message(&self, ctx: &mut EomContext<Self>) -> Result<Decision> {

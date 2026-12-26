@@ -3,7 +3,7 @@
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
-use rust_milter::{Handler, Result, Server, ServerConfig, ServerHandle, Status};
+use miltertrum::{Handler, Result, Server, ServerConfig, ServerHandle, Status};
 use tokio::task::JoinHandle;
 
 use crate::{WAIT, sink};

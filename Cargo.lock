@@ -338,6 +338,73 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "miltertrum"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "futures-util",
+ "opentelemetry",
+ "opentelemetry-appender-tracing",
+ "opentelemetry_sdk",
+ "proptest",
+ "serde",
+ "socket2",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "miltertrum-docs"
+version = "0.0.0"
+dependencies = [
+ "bytes",
+ "miltertrum",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry_sdk",
+ "serde",
+ "socket2",
+ "thiserror",
+ "tokio",
+ "toml",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "miltertrum-interop"
+version = "0.0.0"
+dependencies = [
+ "miltertrum",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "miltertrum-load"
+version = "0.0.0"
+dependencies = [
+ "bytes",
+ "miltertrum",
+ "tokio",
+]
+
+[[package]]
+name = "miltertrum-style"
+version = "0.0.0"
+dependencies = [
+ "proc-macro2",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "mio"
 version = "1.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -606,73 +673,6 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
-
-[[package]]
-name = "rust-milter"
-version = "0.1.0"
-dependencies = [
- "bytes",
- "futures-util",
- "opentelemetry",
- "opentelemetry-appender-tracing",
- "opentelemetry_sdk",
- "proptest",
- "serde",
- "socket2",
- "thiserror",
- "tokio",
- "tokio-util",
- "toml",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rust-milter-docs"
-version = "0.0.0"
-dependencies = [
- "bytes",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry_sdk",
- "rust-milter",
- "serde",
- "socket2",
- "thiserror",
- "tokio",
- "toml",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rust-milter-interop"
-version = "0.0.0"
-dependencies = [
- "rust-milter",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rust-milter-load"
-version = "0.0.0"
-dependencies = [
- "bytes",
- "rust-milter",
- "tokio",
-]
-
-[[package]]
-name = "rust-milter-style"
-version = "0.0.0"
-dependencies = [
- "proc-macro2",
- "syn 3.0.10",
-]
 
 [[package]]
 name = "rustversion"

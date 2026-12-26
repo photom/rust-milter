@@ -35,7 +35,7 @@ impl ServerConfig {
     ///
     /// The server runs the same checks when it is built and on every reload.
     ///
-    /// [validation rules]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#validation-rules
+    /// [validation rules]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#validation-rules
     pub fn validate(&self) -> Result<(), ConfigError> {
         if self.bind_addresses.is_empty() {
             return Err(ConfigError::MissingBindAddress);

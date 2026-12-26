@@ -2,13 +2,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use rust_milter::{
+use miltertrum::{
     Actions, ConnectDecision, ConnectInfo, Decision, EomContext, Handler, MessageContext,
     MilterText, Result, SessionContext, SessionEnd,
 };
-use rust_milter_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
+use miltertrum_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
 
-/// Adds `X-Filtered-By: rust-milter` at the end of each message.
+/// Adds `X-Filtered-By: miltertrum` at the end of each message.
 struct AddsHeader;
 
 impl Handler for AddsHeader {
@@ -20,7 +20,7 @@ impl Handler for AddsHeader {
     }
 
     async fn end_of_message(&self, ctx: &mut EomContext<Self>) -> Result<Decision> {
-        ctx.add_header("X-Filtered-By", "rust-milter").await?;
+        ctx.add_header("X-Filtered-By", "miltertrum").await?;
         Ok(Decision::Continue)
     }
 }
@@ -39,7 +39,7 @@ async fn int_001_a_header_added_at_end_of_message_is_delivered() {
         let delivered = sink::wait_for(&mail.token).await;
         assert_eq!(
             delivered.header("X-Filtered-By").as_deref(),
-            Some("rust-milter"),
+            Some("miltertrum"),
             "{mta}: {delivered:?}"
         );
         milter.wait_closed(1).await;

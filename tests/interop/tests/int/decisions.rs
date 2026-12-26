@@ -3,11 +3,11 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rust_milter::{
+use miltertrum::{
     Actions, ConnectDecision, ConnectInfo, Decision, EomContext, Handler, MessageContext,
     MilterText, ReplyCode, Result, SessionContext, SessionEnd,
 };
-use rust_milter_interop::{Logs, Mail, Milter, Mta, Smtp, queue, sink};
+use miltertrum_interop::{Logs, Mail, Milter, Mta, Smtp, queue, sink};
 use tracing::Level;
 
 /// How long a test waits to be sure a message is not delivered.

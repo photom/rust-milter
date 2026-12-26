@@ -1,8 +1,8 @@
 # Load and chaos stack: see docs/reference/test-environment.md
 # ("Load and chaos environment") and testing ADR 0006. Run with:
 #   docker compose -f tests/load/compose.yaml run --build --rm runner
-# Set RUST_MILTER_LOAD_SHORT=on for the short mode.
-name: rust-milter-load
+# Set MILTERTRUM_LOAD_SHORT=on for the short mode.
+name: miltertrum-load
 
 services:
   # The tests and the milter under test, which each test starts as a child
@@ -19,4 +19,4 @@ services:
         soft: 65536
         hard: 65536
     environment:
-      RUST_MILTER_LOAD_SHORT: ${RUST_MILTER_LOAD_SHORT:-off}
+      MILTERTRUM_LOAD_SHORT: ${MILTERTRUM_LOAD_SHORT:-off}

@@ -6,7 +6,7 @@
 
 use std::process::ExitCode;
 
-use rust_milter_style::{method_problems, repository_root};
+use miltertrum_style::{method_problems, repository_root};
 
 fn main() -> ExitCode {
     let mut arguments = std::env::args().skip(1);

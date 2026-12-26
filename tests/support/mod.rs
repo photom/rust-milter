@@ -9,7 +9,7 @@ pub mod ports;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rust_milter::{
+use miltertrum::{
     Handler, HandlerContext, MessageContext, Result, Server, ServerConfig, ServerHandle,
     SessionContext, SessionEnd, ShutdownConfig,
 };
@@ -203,79 +203,79 @@ impl Handler for Recorder {
     async fn connect(
         &self,
         _ctx: &mut SessionContext<Self>,
-        _info: &rust_milter::ConnectInfo,
-    ) -> Result<rust_milter::ConnectDecision> {
+        _info: &miltertrum::ConnectInfo,
+    ) -> Result<miltertrum::ConnectDecision> {
         self.log.push("connect");
-        Ok(rust_milter::ConnectDecision::Continue)
+        Ok(miltertrum::ConnectDecision::Continue)
     }
 
     async fn helo(
         &self,
         _ctx: &mut SessionContext<Self>,
-        _name: &rust_milter::MilterText,
-    ) -> Result<rust_milter::ConnectDecision> {
+        _name: &miltertrum::MilterText,
+    ) -> Result<miltertrum::ConnectDecision> {
         self.log.push("helo");
-        Ok(rust_milter::ConnectDecision::Continue)
+        Ok(miltertrum::ConnectDecision::Continue)
     }
 
     async fn mail(
         &self,
         _ctx: &mut MessageContext<Self>,
-        _sender: &rust_milter::MilterText,
-        _args: &[rust_milter::MilterText],
-    ) -> Result<rust_milter::Decision> {
+        _sender: &miltertrum::MilterText,
+        _args: &[miltertrum::MilterText],
+    ) -> Result<miltertrum::Decision> {
         self.log.push("mail");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn rcpt(
         &self,
         _ctx: &mut MessageContext<Self>,
-        _recipient: &rust_milter::MilterText,
-        _args: &[rust_milter::MilterText],
-    ) -> Result<rust_milter::Decision> {
+        _recipient: &miltertrum::MilterText,
+        _args: &[miltertrum::MilterText],
+    ) -> Result<miltertrum::Decision> {
         self.log.push("rcpt");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
-    async fn data(&self, _ctx: &mut MessageContext<Self>) -> Result<rust_milter::Decision> {
+    async fn data(&self, _ctx: &mut MessageContext<Self>) -> Result<miltertrum::Decision> {
         self.log.push("data");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn header(
         &self,
         _ctx: &mut MessageContext<Self>,
-        _name: &rust_milter::MilterText,
-        _value: &rust_milter::MilterText,
-    ) -> Result<rust_milter::Decision> {
+        _name: &miltertrum::MilterText,
+        _value: &miltertrum::MilterText,
+    ) -> Result<miltertrum::Decision> {
         self.log.push("header");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn end_of_headers(
         &self,
         _ctx: &mut MessageContext<Self>,
-    ) -> Result<rust_milter::Decision> {
+    ) -> Result<miltertrum::Decision> {
         self.log.push("end_of_headers");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn body(
         &self,
         _ctx: &mut MessageContext<Self>,
-        _chunk: rust_milter::Bytes,
-    ) -> Result<rust_milter::BodyDecision> {
+        _chunk: miltertrum::Bytes,
+    ) -> Result<miltertrum::BodyDecision> {
         self.log.push("body");
-        Ok(rust_milter::BodyDecision::Continue)
+        Ok(miltertrum::BodyDecision::Continue)
     }
 
     async fn end_of_message(
         &self,
-        _ctx: &mut rust_milter::EomContext<Self>,
-    ) -> Result<rust_milter::Decision> {
+        _ctx: &mut miltertrum::EomContext<Self>,
+    ) -> Result<miltertrum::Decision> {
         self.log.push("end_of_message");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn abort(&self, _ctx: &mut MessageContext<Self>) -> Result<()> {
@@ -286,10 +286,10 @@ impl Handler for Recorder {
     async fn unknown(
         &self,
         _ctx: &mut SessionContext<Self>,
-        _command: &rust_milter::MilterText,
-    ) -> Result<rust_milter::Decision> {
+        _command: &miltertrum::MilterText,
+    ) -> Result<miltertrum::Decision> {
         self.log.push("unknown");
-        Ok(rust_milter::Decision::Continue)
+        Ok(miltertrum::Decision::Continue)
     }
 
     async fn session_end(&self, _ctx: &mut SessionContext<Self>, reason: SessionEnd) -> Result<()> {

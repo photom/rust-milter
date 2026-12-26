@@ -1,7 +1,7 @@
 //! Scenarios from `docs/testing/frame.md`.
 
+use miltertrum::{Bytes, BytesMut, Error, Frame, ProtocolError};
 use proptest::prelude::*;
-use rust_milter::{Bytes, BytesMut, Error, Frame, ProtocolError};
 
 /// The default `per_connection_buffer`, 128 KB.
 const DEFAULT_MAX: usize = 131_072;

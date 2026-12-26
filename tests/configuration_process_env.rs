@@ -11,7 +11,7 @@ use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::process::Command;
 
-use rust_milter::{ConfigError, ServerConfig};
+use miltertrum::{ConfigError, ServerConfig};
 
 /// Whether this process is the child that has `name` = `value` in its
 /// environment. The parent runs the calling test again in such a child,

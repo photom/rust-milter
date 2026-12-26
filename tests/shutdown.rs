@@ -6,8 +6,8 @@ mod support;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, Decision, EomContext, Handler, MessageContext, Result, ServerConfig, SessionContext,
     SessionEnd, ShutdownConfig,
 };
@@ -427,7 +427,7 @@ async fn sht_011_shutdown_closes_a_connection_in_every_state() {
 
 #[cfg(feature = "test-support")]
 mod sockets {
-    use rust_milter::{KeepaliveConfig, MilterText, SocketReadback};
+    use miltertrum::{KeepaliveConfig, MilterText, SocketReadback};
 
     use super::*;
 

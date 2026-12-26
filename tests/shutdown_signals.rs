@@ -19,8 +19,8 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     Bytes, Decision, EomContext, Handler, ReloadLoader, Reloaded, Result, Server, ServerConfig,
 };
 use support::logs::Logs;
@@ -28,12 +28,12 @@ use support::mta::{Mta, Reach};
 use support::ports::PortLease;
 
 /// The child's port; set only in the child.
-const PORT: &str = "RUST_MILTER_SHT_CHILD_PORT";
+const PORT: &str = "MILTERTRUM_SHT_CHILD_PORT";
 /// Which server the child runs.
-const SETUP: &str = "RUST_MILTER_SHT_CHILD_SETUP";
+const SETUP: &str = "MILTERTRUM_SHT_CHILD_SETUP";
 /// The file the child's reload loader reads `max_connections` from; set
 /// only for a child with a loader.
-const FILE: &str = "RUST_MILTER_SHT_CHILD_FILE";
+const FILE: &str = "MILTERTRUM_SHT_CHILD_FILE";
 
 /// Held by each test for its whole run. A parallel test could start a
 /// process while `PortLease` checks a port with a listening socket, and the
@@ -418,7 +418,7 @@ struct LoaderFile(PathBuf);
 
 impl LoaderFile {
     fn new(test: &str, max_connections: usize) -> LoaderFile {
-        let path = std::env::temp_dir().join(format!("rust-milter-{test}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("miltertrum-{test}-{}", std::process::id()));
         let file = LoaderFile(path);
         file.write(max_connections);
         file

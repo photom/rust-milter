@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use rust_milter_style::{MethodCall, disallowed_method_calls, method_problems};
+use miltertrum_style::{MethodCall, disallowed_method_calls, method_problems};
 
 /// A method call from its parts.
 fn call(file: &str, line: usize, column: usize, method: &str) -> MethodCall {
@@ -17,11 +17,11 @@ fn call(file: &str, line: usize, column: usize, method: &str) -> MethodCall {
 
 #[test]
 fn sty_020_disallowed_method_calls_are_read_and_other_lines_are_not() {
-    let output = "    Checking rust-milter v0.1.0\n\
+    let output = "    Checking miltertrum v0.1.0\n\
                   src/config/env.rs:12:5: warning: use of a disallowed method `std::option::Option::map`\n\
                   src/config/env.rs:9:1: warning: unused import: `std::fmt`\n\
                   tests/reload.rs:40:17: error: use of a disallowed method `std::iter::Iterator::any`\n\
-                  warning: `rust-milter` (lib) generated 1 warning\n";
+                  warning: `miltertrum` (lib) generated 1 warning\n";
 
     assert_eq!(
         disallowed_method_calls(output),
@@ -75,7 +75,7 @@ fn sty_025_a_line_with_terminal_colors_is_read() {
 /// A directory under the system's temporary directory with the given
 /// files, from a clean start.
 fn tree(name: &str, files: &[(&str, &str)]) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("rust-milter-style-{name}"));
+    let root = std::env::temp_dir().join(format!("miltertrum-style-{name}"));
     if root.exists() {
         std::fs::remove_dir_all(&root).unwrap();
     }

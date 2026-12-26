@@ -12,13 +12,13 @@ const KEEPALIVE: &str = "SOCKET_OPTIONS__KEEPALIVE";
 
 impl ServerConfig {
     /// Builds a configuration from the defaults and every environment
-    /// variable that starts with `prefix`, such as `RUST_MILTER_`.
+    /// variable that starts with `prefix`, such as `MILTERTRUM_`.
     ///
     /// The helpers check names and value formats only; [`ServerConfig::validate`]
     /// runs the validation rules. The variable names and value formats are
     /// in [configuration.md: Environment variables].
     ///
-    /// [configuration.md: Environment variables]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#environment-variables
+    /// [configuration.md: Environment variables]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#environment-variables
     pub fn from_env(prefix: &str) -> Result<ServerConfig, ConfigError> {
         ServerConfig::from_vars(prefix, process_vars(prefix)?)
     }

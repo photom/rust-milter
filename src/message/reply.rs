@@ -129,7 +129,7 @@ impl Reply {
     ///
     /// The [`ReplyError`] variants name each failed check.
     ///
-    /// [milter-protocol.md: Multi-line reply handling]: https://github.com/photom/rust-milter/blob/main/docs/reference/milter-protocol.md#multi-line-reply-handling
+    /// [milter-protocol.md: Multi-line reply handling]: https://github.com/photom/miltertrum/blob/main/docs/reference/milter-protocol.md#multi-line-reply-handling
     pub fn to_frame(&self) -> Result<Frame> {
         self.validate()?;
         let mut data = BytesMut::new();

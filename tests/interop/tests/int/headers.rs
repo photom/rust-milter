@@ -3,11 +3,11 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rust_milter::{
+use miltertrum::{
     Actions, Decision, EomContext, Error, Handler, MessageContext, MilterText, ProtocolError,
     ProtocolOptions, Result,
 };
-use rust_milter_interop::{Logs, Mail, Milter, Mta, Reply, Smtp, sink};
+use miltertrum_interop::{Logs, Mail, Milter, Mta, Reply, Smtp, sink};
 
 /// The message of INT-060: four `X-` fields with different whitespace
 /// after the colon.

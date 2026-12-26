@@ -1,11 +1,11 @@
 //! Scenarios from `docs/testing/message.md`.
 
-use proptest::prelude::*;
-use rust_milter::protocol::*;
-use rust_milter::{
+use miltertrum::protocol::*;
+use miltertrum::{
     AddressFamily, Bytes, Command, Error, Frame, MilterText, ProtocolError, Reply, ReplyCode,
     ReplyError,
 };
+use proptest::prelude::*;
 
 fn frame(command: u8, data: &[u8]) -> Frame {
     Frame::new(command, Bytes::copy_from_slice(data))
@@ -20,7 +20,7 @@ fn be32(values: &[u32]) -> Vec<u8> {
     bytes
 }
 
-fn assert_malformed(result: rust_milter::Result<Command>, command: u8) {
+fn assert_malformed(result: miltertrum::Result<Command>, command: u8) {
     assert!(
         matches!(
             result,

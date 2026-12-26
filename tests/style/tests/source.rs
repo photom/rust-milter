@@ -1,7 +1,7 @@
 //! The style check on one source file at a time. The scenarios are in
 //! `docs/testing/style.md`.
 
-use rust_milter_style::{Kind, scan};
+use miltertrum_style::{Kind, scan};
 
 /// The line and kind of every finding in `source`, read as the file
 /// `path`.

@@ -37,7 +37,7 @@ pub struct ReloadReport {
     /// The names of the changed settings, as their paths in
     /// [configuration.md].
     ///
-    /// [configuration.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/configuration.md#serverconfig-reference
+    /// [configuration.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/configuration.md#serverconfig-reference
     pub changed: Vec<&'static str>,
     /// The listeners the reload bound.
     pub listeners_added: Vec<SocketAddr>,
@@ -54,18 +54,18 @@ pub struct ReloadReport {
 /// [`ServerBuilder::reload_with`](crate::ServerBuilder::reload_with).
 ///
 /// The trait requires `Send + Sync + 'static`. The loader only reads and
-/// checks. rust-milter validates and applies what it returns, and can still
+/// checks. miltertrum validates and applies what it returns, and can still
 /// reject the reload, so the loader must not change state that other code
 /// reads. An example loader is in [Reload the configuration without a
 /// restart][how-to], and the reload procedure in [hot-reload.md].
 ///
-/// [how-to]: https://github.com/photom/rust-milter/blob/main/docs/how-to/reload-the-configuration.md#write-a-loader
-/// [hot-reload.md]: https://github.com/photom/rust-milter/blob/main/docs/reference/hot-reload.md
+/// [how-to]: https://github.com/photom/miltertrum/blob/main/docs/how-to/reload-the-configuration.md#write-a-loader
+/// [hot-reload.md]: https://github.com/photom/miltertrum/blob/main/docs/reference/hot-reload.md
 pub trait ReloadLoader<A>: Send + Sync + 'static {
     /// Why a load failed. The reload then fails with
     /// [`ReloadError::Load`], which keeps this error as its source.
     ///
-    /// rust-milter writes this error and its source chain into the ERROR
+    /// miltertrum writes this error and its source chain into the ERROR
     /// "Reload failed" log. A configuration can hold secrets, so keep
     /// setting values and file contents out of its message and out of the
     /// errors it wraps.
@@ -77,7 +77,7 @@ pub trait ReloadLoader<A>: Send + Sync + 'static {
     /// A panic in it fails the reload with [`ReloadError::Load`]
     /// ([ADR 0018]).
     ///
-    /// [ADR 0018]: https://github.com/photom/rust-milter/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
+    /// [ADR 0018]: https://github.com/photom/miltertrum/blob/main/docs/adr/0018-panics-in-handler-code-and-the-reload-loader-are-caught.md
     fn load(&self) -> impl Future<Output = Result<Reloaded<A>, Self::Error>> + Send;
 }
 

@@ -4,7 +4,7 @@ use std::net::TcpStream;
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
-use rust_milter_interop::{Mail, Mta, Reply, Smtp, WAIT, milter, sink};
+use miltertrum_interop::{Mail, Mta, Reply, Smtp, WAIT, milter, sink};
 
 /// How many messages each lifecycle scenario sends through one MTA.
 const MESSAGES: usize = 50;

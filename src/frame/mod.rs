@@ -20,7 +20,7 @@ use bytes::Bytes;
 /// default-size milter packet, 65,540 bytes. [`Frame::check`] and
 /// [`Frame::parse`] apply the limit given as `max`.
 ///
-/// [ADR 0013]: https://github.com/photom/rust-milter/blob/main/docs/adr/0013-the-first-packet-is-limited-to-1-kb.md
+/// [ADR 0013]: https://github.com/photom/miltertrum/blob/main/docs/adr/0013-the-first-packet-is-limited-to-1-kb.md
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Frame {
     /// The command or reply code.

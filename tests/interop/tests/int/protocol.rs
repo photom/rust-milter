@@ -3,11 +3,11 @@
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
-use rust_milter::{
+use miltertrum::{
     ConnectDecision, ConnectInfo, Decision, EomContext, Handler, MessageContext, MilterText,
     Result, SessionContext,
 };
-use rust_milter_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
+use miltertrum_interop::{Logs, Mail, Milter, Mta, Smtp, sink};
 
 /// Records the value of the `{i}` macro at the end of each message.
 #[derive(Clone, Default)]

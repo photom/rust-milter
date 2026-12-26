@@ -1,7 +1,7 @@
 # Interoperability stack: see docs/reference/test-environment.md
 # ("Interoperability environment"). Run with:
 #   docker compose -f tests/interop/compose.yaml run --build --rm runner
-name: rust-milter-interop
+name: miltertrum-interop
 
 networks:
   # Internal: no container can reach the internet or the host's network,

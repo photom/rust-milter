@@ -6,7 +6,7 @@ mod support;
 use std::net::{SocketAddr, TcpListener};
 use std::time::Duration;
 
-use rust_milter::{BindMode, Error, Server, ServerConfig};
+use miltertrum::{BindMode, Error, Server, ServerConfig};
 use support::ContinueAll;
 use support::logs::Logs;
 use support::mta::{Mta, WAIT};
@@ -22,8 +22,8 @@ fn config(addresses: Vec<SocketAddr>) -> ServerConfig {
 
 /// Runs a server with `config` until the test calls `stop`.
 struct Running {
-    handle: rust_milter::ServerHandle,
-    task: tokio::task::JoinHandle<rust_milter::Result<()>>,
+    handle: miltertrum::ServerHandle,
+    task: tokio::task::JoinHandle<miltertrum::Result<()>>,
 }
 
 impl Running {
@@ -51,7 +51,7 @@ impl Running {
 }
 
 /// Runs `config` to the end and returns what `run()` returned.
-async fn run_result(config: ServerConfig) -> rust_milter::Result<()> {
+async fn run_result(config: ServerConfig) -> miltertrum::Result<()> {
     let server = Server::builder()
         .config(config)
         .handler(ContinueAll::new)
