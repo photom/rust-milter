@@ -260,6 +260,7 @@ GitHub Actions runs these jobs on every push to `main` and on every pull request
 | Test | `ci.yml` | `cargo test` on Rocky Linux 9, Debian 13, and macOS, with all features and with none, and `MILTERTRUM_TEST_IPV6=on`. Rocky Linux and Debian run in containers on an Ubuntu runner |
 | MSRV | `ci.yml` | The library builds with Rust 1.85, with all features and with none |
 | Rustdoc | `ci.yml` | The API documentation builds without warnings, and the [link check](#link-check) passes against it |
+| Package | `ci.yml` | The library builds, with all features, from the files that `cargo package` packs |
 | Dependencies | `ci.yml` | cargo-deny: known vulnerabilities, yanked crates, licenses, and sources, as set in `deny.toml` |
 | Interoperability | `ci.yml` | The `INT` tests in the [interoperability environment](#interoperability-environment) |
 | Pages | `pages.yml` | Builds the rustdoc of the library with the `otel` and `serde` features and runs the [link check](#link-check) against it. On pushes to `main` and on manual dispatch, deploys it to GitHub Pages ([ADR 0021](../adr/0021-the-api-reference-is-rustdoc-published-on-github-pages.md)) |

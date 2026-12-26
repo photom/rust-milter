@@ -1,13 +1,13 @@
 # Export traces with OpenTelemetry
 
-This guide follows [telemetry.md](../reference/telemetry.md#traces). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows [telemetry.md](../reference/telemetry.md#traces).
 
 This guide shows how to send a miltertrum server's spans to an OpenTelemetry Collector over OTLP. miltertrum records its spans with `tracing`, so traces need no miltertrum feature: the application turns the spans into OpenTelemetry spans with `tracing-opentelemetry`.
 
 ## Add the crates
 
 ```sh
-cargo add miltertrum --git https://github.com/photom/miltertrum
+cargo add miltertrum@0.1.0-alpha.1
 cargo add opentelemetry@0.33 opentelemetry_sdk@0.33
 cargo add opentelemetry-otlp@0.33 --features grpc-tonic,trace
 cargo add tracing-opentelemetry@0.34

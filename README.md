@@ -2,7 +2,7 @@
 
 An asynchronous Milter protocol library for Rust, built for high throughput.
 
-Status: in development, and not yet on crates.io. The library implements the documented design. The load and chaos tests and the milter client sample are not written yet.
+Status: alpha. The library implements the documented design, but its API can change in every version before 0.1.0. The milter client sample is not written yet.
 
 ## Overview
 
