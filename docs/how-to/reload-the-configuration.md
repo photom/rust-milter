@@ -1,16 +1,16 @@
 # Reload the configuration without a restart
 
-This guide follows the API reference of [`ReloadLoader`](https://photom.github.io/rust-milter/rust_milter/trait.ReloadLoader.html) and [hot-reload.md](../reference/hot-reload.md). rust-milter is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows the API reference of [`ReloadLoader`](https://photom.github.io/miltertrum/miltertrum/trait.ReloadLoader.html) and [hot-reload.md](../reference/hot-reload.md). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
 
-This guide shows how to make a rust-milter server reread its configuration file on `SIGHUP`. It assumes you already have a working milter, such as the one from [Getting started](../tutorials/getting-started.md).
+This guide shows how to make a miltertrum server reread its configuration file on `SIGHUP`. It assumes you already have a working milter, such as the one from [Getting started](../tutorials/getting-started.md).
 
 ## Enable the serde feature
 
-Add the `serde` feature to rust-milter, plus the crates for your file format and error type:
+Add the `serde` feature to miltertrum, plus the crates for your file format and error type:
 
 ```toml
 [dependencies]
-rust-milter = { git = "https://github.com/photom/rust-milter", features = ["serde"] }
+miltertrum = { git = "https://github.com/photom/miltertrum", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 toml = "1.1"
 thiserror = "2"
@@ -18,7 +18,7 @@ thiserror = "2"
 
 ## Lay out the configuration file
 
-Put rust-milter's settings in one table and your handler's settings in another:
+Put miltertrum's settings in one table and your handler's settings in another:
 
 ```toml
 [server]
@@ -27,7 +27,7 @@ backlog = 1024
 max_connections = 1000
 
 [tagger]
-header_value = "rust-milter"
+header_value = "miltertrum"
 ```
 
 Keys you leave out in `[server]` keep their defaults. The key names and value formats are listed in [configuration.md](../reference/configuration.md#file-format-serde-feature).
@@ -39,7 +39,7 @@ The loader is a type of yours that implements `ReloadLoader`. Its `load` method 
 ```rust
 use std::path::PathBuf;
 
-use rust_milter::{ReloadLoader, Reloaded, ServerConfig};
+use miltertrum::{ReloadLoader, Reloaded, ServerConfig};
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -58,7 +58,7 @@ struct TaggerConfig {
 enum LoadError {
     #[error("cannot read the configuration file")]
     Read(#[from] std::io::Error),
-    // Only the line number: rust-milter logs this error, and toml's own
+    // Only the line number: miltertrum logs this error, and toml's own
     // error quotes the line, which can hold a secret.
     #[error("cannot parse the configuration file at line {line}")]
     Parse { line: usize },
@@ -106,9 +106,9 @@ impl ReloadLoader<TaggerConfig> for FileLoader {
 
 The `Error` type must implement `std::error::Error` and be `Send + Sync + 'static`. The startup code calls the plain `load` function too, so it reads the file the same way.
 
-rust-milter writes the loader's error, with every error it wraps, into the "Reload failed" log. That's why `LoadError` keeps only the line number. The message of `toml::de::Error` quotes the line that failed to parse, and serde's messages can include the value it rejected. Wrapping either one would copy a password or API key from the file into your logs.
+miltertrum writes the loader's error, with every error it wraps, into the "Reload failed" log. That's why `LoadError` keeps only the line number. The message of `toml::de::Error` quotes the line that failed to parse, and serde's messages can include the value it rejected. Wrapping either one would copy a password or API key from the file into your logs.
 
-Keep the loader to reading and checking. rust-milter runs its own checks after the loader returns and can still reject the reload, for example when `backlog` changed. It cannot undo anything the loader did, so the loader must not replace values that other code reads, close connections, or start work based on the new settings. Return an error to reject settings your application cannot use; the reload then fails and nothing changes.
+Keep the loader to reading and checking. miltertrum runs its own checks after the loader returns and can still reject the reload, for example when `backlog` changed. It cannot undo anything the loader did, so the loader must not replace values that other code reads, close connections, or start work based on the new settings. Return an error to reject settings your application cannot use; the reload then fails and nothing changes.
 
 ## Register the loader
 
@@ -117,7 +117,7 @@ Load the file once at startup, then register a loader for the same file for relo
 <!-- doctest-setup
 use std::path::PathBuf;
 
-use rust_milter::{Handler, HandlerContext, ReloadLoader, Reloaded, Server, ServerConfig};
+use miltertrum::{Handler, HandlerContext, ReloadLoader, Reloaded, Server, ServerConfig};
 
 struct TaggerConfig;
 
@@ -187,7 +187,7 @@ struct TaggerConfig {
 ```rust
 use std::sync::Arc;
 
-use rust_milter::{
+use miltertrum::{
     Actions, ConfigWatch, Decision, EomContext, Handler, HandlerContext, MessageContext, MilterText,
     Result,
 };
@@ -237,7 +237,7 @@ To read the settings once per SMTP session instead, store them in `Session` from
 If something outside the handler depends on your settings, such as a cache built from them, rebuild it from a task that waits for new settings. `changed()` completes only when a reload has been applied, never for one that failed:
 
 <!-- doctest-setup
-use rust_milter::{Handler, Server};
+use miltertrum::{Handler, Server};
 
 struct TaggerConfig;
 
@@ -270,7 +270,7 @@ kill -HUP <pid>
 Or reload from your own code, for example from an admin endpoint:
 
 <!-- doctest-setup
-async fn reload(server_handle: rust_milter::ServerHandle) -> Result<(), rust_milter::ReloadError> {
+async fn reload(server_handle: miltertrum::ServerHandle) -> Result<(), miltertrum::ReloadError> {
 ---
 Ok(())
 }
@@ -288,7 +288,7 @@ A successful reload logs the new generation and the changed settings:
 INFO Reload applied generation=2 changed=["max_connections"] listeners_added=[] listeners_removed=[]
 ```
 
-Changes to your own `[tagger]` table are not listed; rust-milter does not inspect them.
+Changes to your own `[tagger]` table are not listed; miltertrum does not inspect them.
 
 ## If a reload fails
 

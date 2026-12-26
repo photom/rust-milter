@@ -1,6 +1,6 @@
 # Whitespace in header values
 
-Why a handler receives header values with or without their leading space, why DKIM needs the space, and why rust-milter closes the connection when the MTA cannot keep it. The rules are in the API reference of [`ProtocolOptions`](https://photom.github.io/rust-milter/rust_milter/struct.ProtocolOptions.html) and [milter-protocol.md, Headers and body](../reference/milter-protocol.md#headers-and-body), and the decision is in [ADR 0020](../adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md).
+Why a handler receives header values with or without their leading space, why DKIM needs the space, and why miltertrum closes the connection when the MTA cannot keep it. The rules are in the API reference of [`ProtocolOptions`](https://photom.github.io/miltertrum/miltertrum/struct.ProtocolOptions.html) and [milter-protocol.md, Headers and body](../reference/milter-protocol.md#headers-and-body), and the decision is in [ADR 0020](../adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md).
 
 ## The space after the colon belongs to the value
 
@@ -36,7 +36,7 @@ With the option in force, a handler that wants the usual `Name: value` form send
 
 DKIM's "simple" header canonicalization requires header fields "exactly as they are in the message being signed or verified", and says that "whitespace MUST NOT be changed" (RFC 6376 §3.4.1).
 
-Take a message whose signer used `c=simple/simple` and signed the field `Subject:test`. Without the option, a verifier behind rust-milter receives `test` and has to guess the field. If it assumes the MTA removed one space, it hashes `Subject: test`, which differs from what the signer hashed, and the signature fails. If it assumes the MTA removed nothing, it verifies this message and fails the signature of every message written `Subject: test`, the common form. A failed signature looks the same whether someone altered the message or the guess was wrong. With the option, the verifier receives `test` for this message and ` test` for the common form, and rebuilds both fields as their signers hashed them.
+Take a message whose signer used `c=simple/simple` and signed the field `Subject:test`. Without the option, a verifier behind miltertrum receives `test` and has to guess the field. If it assumes the MTA removed one space, it hashes `Subject: test`, which differs from what the signer hashed, and the signature fails. If it assumes the MTA removed nothing, it verifies this message and fails the signature of every message written `Subject: test`, the common form. A failed signature looks the same whether someone altered the message or the guess was wrong. With the option, the verifier receives `test` for this message and ` test` for the common form, and rebuilds both fields as their signers hashed them.
 
 A signer has the same problem with the existing fields it signs. It also adds its own `DKIM-Signature` field, which RFC 6376 §3.7 hashes with the header canonicalization named in `c=`. Without the option, the signer has to hash that field with the space the MTA will add. With the option, it sends the bytes it hashed, and the MTA stores them.
 
@@ -48,6 +48,6 @@ The obsolete syntax of RFC 5322 allows "any amount of white space" before the co
 
 ## Why a missing option closes the connection
 
-A handler that asks for `HEADER_LEADING_SPACE` depends on it in each `header` call. If rust-milter went on without the option, a DKIM verifier would receive stripped values while it treats them as raw ones, and failed signatures would be the only sign. rust-milter therefore treats a missing option like a missing action: it closes the connection during negotiation with `OptionsNotOffered`, and the WARN log names the option. The MTA then applies its own policy for a failed milter, such as Postfix's `milter_default_action`.
+A handler that asks for `HEADER_LEADING_SPACE` depends on it in each `header` call. If miltertrum went on without the option, a DKIM verifier would receive stripped values while it treats them as raw ones, and failed signatures would be the only sign. miltertrum therefore treats a missing option like a missing action: it closes the connection during negotiation with `OptionsNotOffered`, and the WARN log names the option. The MTA then applies its own policy for a failed milter, such as Postfix's `milter_default_action`.
 
-The option counts as offered only when the MTA offers `SMFIP_HDR_LEADSPC` and the negotiated version is 6. Sendmail offers it on every connection. Postfix offers it only with `milter_protocol = 6`, its default. Postfix does not check the milter's answer, so with a lower setting it would still apply the flag. rust-milter cannot see that from the offer, so it refuses that case too.
+The option counts as offered only when the MTA offers `SMFIP_HDR_LEADSPC` and the negotiated version is 6. Sendmail offers it on every connection. Postfix offers it only with `milter_protocol = 6`, its default. Postfix does not check the milter's answer, so with a lower setting it would still apply the flag. miltertrum cannot see that from the offer, so it refuses that case too.

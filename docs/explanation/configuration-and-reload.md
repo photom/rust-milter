@@ -1,6 +1,6 @@
 # Configuration snapshots and reload
 
-Why rust-milter publishes its configuration as immutable snapshots, why a reload applies some settings at once and others only to new connections or after a restart, and why the configuration file rules are strict. The settings are listed in [configuration.md](../reference/configuration.md) and the reload procedure in [hot-reload.md](../reference/hot-reload.md).
+Why miltertrum publishes its configuration as immutable snapshots, why a reload applies some settings at once and others only to new connections or after a restart, and why the configuration file rules are strict. The settings are listed in [configuration.md](../reference/configuration.md) and the reload procedure in [hot-reload.md](../reference/hot-reload.md).
 
 ## Why reload instead of restart
 
@@ -8,9 +8,9 @@ An operator who changes a timeout or a connection limit could restart the milter
 
 ## Why the library does not read files
 
-rust-milter is a library inside someone else's program. That program may keep its settings in TOML, in YAML, in environment variables, or in a database, and it often has its own settings next to rust-milter's. If the library read a file itself, it would force one location and one format on every application. So the application owns loading: it registers a loader, and rust-milter calls it on `SIGHUP` and validates what comes back.
+miltertrum is a library inside someone else's program. That program may keep its settings in TOML, in YAML, in environment variables, or in a database, and it often has its own settings next to miltertrum's. If the library read a file itself, it would force one location and one format on every application. So the application owns loading: it registers a loader, and miltertrum calls it on `SIGHUP` and validates what comes back.
 
-Containers are the one place where a default helps. Docker and Kubernetes pass configuration as environment variables, and every containerized milter would otherwise write the same mapping code. rust-milter therefore offers helpers that read `ServerConfig` from variables with a chosen prefix, but only when the application calls them. Unknown variables with that prefix are errors, for the same reason unknown file keys are: a misspelled name must not be silently ignored. A process's environment is fixed when it starts, so configuration from environment variables changes by restarting the process. In Kubernetes that is a rollout, which drains each pod before it stops.
+Containers are the one place where a default helps. Docker and Kubernetes pass configuration as environment variables, and every containerized milter would otherwise write the same mapping code. miltertrum therefore offers helpers that read `ServerConfig` from variables with a chosen prefix, but only when the application calls them. Unknown variables with that prefix are errors, for the same reason unknown file keys are: a misspelled name must not be silently ignored. A process's environment is fixed when it starts, so configuration from environment variables changes by restarting the process. In Kubernetes that is a rollout, which drains each pod before it stops.
 
 ## Why snapshots
 
@@ -52,7 +52,7 @@ A handler that read its application configuration on every command could see one
 
 With the `serde` feature, `ServerConfig` reads straight from a file. Field names become the file format, so the format has to stay stable across versions, much as Protocol Buffers messages do. Two rules carry most of that weight.
 
-Missing keys take their defaults. A file written for an older rust-milter keeps working when a newer version adds settings, which is what makes adding a setting a compatible change.
+Missing keys take their defaults. A file written for an older miltertrum keeps working when a newer version adds settings, which is what makes adding a setting a compatible change.
 
 Unknown keys are errors. Protocol Buffers ignores unknown fields, and serde can too, but for a configuration file that is dangerous. A misspelled `max_conections = 500` would be ignored, and the server would run with the default limit while the operator believes the new one applies. An error names the key, and on reload it leaves the running configuration in place, so the mistake costs nothing but a log line.
 

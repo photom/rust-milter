@@ -1,10 +1,10 @@
 # Test ports
 
-Why rust-milter's tests listen on fixed ports between 61000 and 61009, and why they lease those ports before binding them. The rules are in [test-environment.md](../reference/test-environment.md).
+Why miltertrum's tests listen on fixed ports between 61000 and 61009, and why they lease those ports before binding them. The rules are in [test-environment.md](../reference/test-environment.md).
 
 ## Why fixed ports
 
-A common way to avoid port conflicts in tests is to bind port 0 and let the operating system pick a free port. rust-milter's tests use fixed ports instead. A fixed range is predictable: a developer who sees a failing test knows which ports to inspect, a firewall or container setup can open exactly those ports, and the configuration rules stay the same in tests as in production, where port 0 is not a valid listen address.
+A common way to avoid port conflicts in tests is to bind port 0 and let the operating system pick a free port. miltertrum's tests use fixed ports instead. A fixed range is predictable: a developer who sees a failing test knows which ports to inspect, a firewall or container setup can open exactly those ports, and the configuration rules stay the same in tests as in production, where port 0 is not a valid listen address.
 
 ## Why 61000 to 61009
 

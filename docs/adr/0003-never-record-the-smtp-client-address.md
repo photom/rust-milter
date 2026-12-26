@@ -1,4 +1,4 @@
-# ADR 0003: rust-milter never records the SMTP client's address
+# ADR 0003: miltertrum never records the SMTP client's address
 
 - Status: Accepted
 - Date: 2026-11-01
@@ -6,9 +6,9 @@
 
 ## Context
 
-`SMFIC_CONNECT` carries the SMTP client's hostname and address, and `SMFIC_HELO` its HELO name. The telemetry specification lists all three as data rust-milter must never record in a metric, span, span event, or log field.
+`SMFIC_CONNECT` carries the SMTP client's hostname and address, and `SMFIC_HELO` its HELO name. The telemetry specification lists all three as data miltertrum must never record in a metric, span, span event, or log field.
 
-An operator who investigates spam or abuse would like to search traces by client address and see every session from one IP, with the milter's decisions and timings. The question was whether rust-milter should offer that as an opt-in setting.
+An operator who investigates spam or abuse would like to search traces by client address and see every session from one IP, with the milter's decisions and timings. The question was whether miltertrum should offer that as an opt-in setting.
 
 Facts that bear on it:
 - Privacy laws such as the GDPR usually treat an IP address as personal data. Telemetry often travels further than mail logs: to observability vendors, to dashboards with broad access, and under other retention rules.
@@ -25,7 +25,7 @@ Facts that bear on it:
 
 ## Decision
 
-Option (b). rust-milter never records the SMTP client's hostname, address, or HELO name, and no setting turns this on. An application that needs the address records it in its own `connect` callback, as a log field or a span attribute, and takes responsibility for that choice.
+Option (b). miltertrum never records the SMTP client's hostname, address, or HELO name, and no setting turns this on. An application that needs the address records it in its own `connect` callback, as a log field or a span attribute, and takes responsibility for that choice.
 
 Option (c) was rejected because a hash of an IP address can be reversed. Option (a) would put a personal-data switch into the library's configuration, where an operator could turn it on without the application's authors knowing.
 
@@ -36,7 +36,7 @@ Positive:
 - An application that has a legal basis for recording the address needs a few lines in `connect`; the how-to guide shows them.
 
 Negative:
-- Each application that wants the address writes that code itself, and nothing in rust-milter keeps the attribute name the same across applications. The how-to guide uses the OpenTelemetry convention `client.address` to steer them toward one name.
+- Each application that wants the address writes that code itself, and nothing in miltertrum keeps the attribute name the same across applications. The how-to guide uses the OpenTelemetry convention `client.address` to steer them toward one name.
 
 ## References
 

@@ -45,12 +45,12 @@ Positive:
 - The metrics keep their current behavior.
 
 Negative:
-- `reload_with` changes its signature: applications write a small type and an `impl ReloadLoader` instead of a closure. rust-milter has no release yet, so no published API breaks.
+- `reload_with` changes its signature: applications write a small type and an `impl ReloadLoader` instead of a closure. miltertrum has no release yet, so no published API breaks.
 - Code that writes out the `ServerBuilder` type gets a third parameter.
 - `with_callback` closures remain, because the OpenTelemetry API requires them.
 
 ## References
 
-- [API reference: ReloadLoader](https://photom.github.io/rust-milter/rust_milter/trait.ReloadLoader.html)
+- [API reference: ReloadLoader](https://photom.github.io/miltertrum/miltertrum/trait.ReloadLoader.html)
 - [test-environment.md, Style check](../reference/test-environment.md#style-check)
 - [Write Rust in the procedural style](../how-to/write-procedural-rust.md)

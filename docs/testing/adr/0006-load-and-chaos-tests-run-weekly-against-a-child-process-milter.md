@@ -56,7 +56,7 @@ Topology (a), driver (a), latency (a), and triggers (a).
 
 Positive:
 - A test controls the milter's process with ordinary tools, with no control protocol to write and test.
-- Scenario IDs, assertions, and helpers stay in Rust, as in the rest of the suite, and `cargo test -p rust-milter-load -- --ignored chs_005` runs one scenario.
+- Scenario IDs, assertions, and helpers stay in Rust, as in the rest of the suite, and `cargo test -p miltertrum-load -- --ignored chs_005` runs one scenario.
 - With no network in the stack, a load test cannot reach anything outside it.
 - A change to the load tests is checked in CI before it merges, in minutes instead of hours.
 - The latency limits in the specification are checked as written, so a miss is visible.
@@ -72,4 +72,4 @@ Negative:
 - [Load and chaos scenarios](../load-and-chaos.md)
 - [Testing ADR 0001](0001-interop-tests-run-on-distro-mtas-in-compose-on-every-pr.md), the interoperability stack this one follows
 - [tcp-server.md, Load tests](../../reference/tcp-server.md#load-tests)
-- [API reference: Performance characteristics](https://photom.github.io/rust-milter/rust_milter/index.html#performance-characteristics)
+- [API reference: Performance characteristics](https://photom.github.io/miltertrum/miltertrum/index.html#performance-characteristics)

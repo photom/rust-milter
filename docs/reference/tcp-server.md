@@ -54,9 +54,9 @@
 
 ## Overview
 
-Design and requirements for the async TCP server in rust-milter. The server speaks the milter protocol over TCP/IP (IPv4 and IPv6), handles many concurrent connections, and shuts down gracefully.
+Design and requirements for the async TCP server in miltertrum. The server speaks the milter protocol over TCP/IP (IPv4 and IPv6), handles many concurrent connections, and shuts down gracefully.
 
-rust-milter does not support Unix domain sockets. An MTA that talks to rust-milter must use an `inet:` or `inet6:` milter address.
+miltertrum does not support Unix domain sockets. An MTA that talks to miltertrum must use an `inet:` or `inet6:` milter address.
 
 ## Requirements summary
 
@@ -107,7 +107,7 @@ Each listener accepts TCP connections from its own address. The server spawns on
 
 ### Async runtime
 
-The server runs on the Tokio runtime that the application creates, for example with `#[tokio::main]`; rust-milter does not build one. It works on the multi-threaded and on the current-thread runtime. The multi-threaded one spreads the connections over the CPU cores and suits production.
+The server runs on the Tokio runtime that the application creates, for example with `#[tokio::main]`; miltertrum does not build one. It works on the multi-threaded and on the current-thread runtime. The multi-threaded one spreads the connections over the CPU cores and suits production.
 
 | Setting | Tokio default | Set by |
 |---------|---------------|--------|
@@ -252,7 +252,7 @@ Tokio keeps a signal's handler for the life of the process once it is registered
 
 ### Shutdown exit codes
 
-rust-milter is a library and never exits the process itself. These are the exit codes an application should use for each result:
+miltertrum is a library and never exits the process itself. These are the exit codes an application should use for each result:
 
 | Result | Recommended exit code |
 |--------|-----------------------|
@@ -291,7 +291,7 @@ gantt
 
 ## Connection handling
 
-The handler API is specified in the API reference of [`Handler`](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html) and [`ConnectionInfo`](https://photom.github.io/rust-milter/rust_milter/struct.ConnectionInfo.html). Handlers never touch the connection: the byte-level reads and writes, buffers, and transport states in this document are internal, and the protocol engine sits between the connection and the handler.
+The handler API is specified in the API reference of [`Handler`](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html) and [`ConnectionInfo`](https://photom.github.io/miltertrum/miltertrum/struct.ConnectionInfo.html). Handlers never touch the connection: the byte-level reads and writes, buffers, and transport states in this document are internal, and the protocol engine sits between the connection and the handler.
 
 ### Connection identifier
 
@@ -348,7 +348,7 @@ Until its first packet has arrived, a connection accepts a packet of at most 1,0
 
 ## Error handling
 
-The error types and their variants are specified in the API reference, starting at [`Error`](https://photom.github.io/rust-milter/rust_milter/enum.Error.html). This section covers how the server reacts to operating system errors.
+The error types and their variants are specified in the API reference, starting at [`Error`](https://photom.github.io/miltertrum/miltertrum/enum.Error.html). This section covers how the server reacts to operating system errors.
 
 ### Error recovery
 
@@ -366,7 +366,7 @@ The error types and their variants are specified in the API reference, starting 
 | `EWOULDBLOCK` / `EAGAIN` | any | Retry (handled by Tokio) |
 | `EINTR` | any | Retry operation (handled by Tokio) |
 
-Tokio retries `EINTR`, `EWOULDBLOCK`, and `EAGAIN` itself. rust-milter retries no other error on a connection, because a retried read or write could leave the milter stream out of step: any other error closes the connection.
+Tokio retries `EINTR`, `EWOULDBLOCK`, and `EAGAIN` itself. miltertrum retries no other error on a connection, because a retried read or write could leave the milter stream out of step: any other error closes the connection.
 
 ### Partial bind failure
 
@@ -470,7 +470,7 @@ Fields of the "connection closed" log:
 
 ### Log fields
 
-rust-milter supplies the fields in the tables above. The application's `tracing` subscriber adds the timestamp, level, target, and message, and chooses the output format.
+miltertrum supplies the fields in the tables above. The application's `tracing` subscriber adds the timestamp, level, target, and message, and chooses the output format.
 
 No log field contains SMTP data: the rules in [telemetry.md](telemetry.md#data-that-must-never-be-recorded) apply to logs as well. `remote_addr` is the MTA's address, not the SMTP client's.
 
@@ -505,7 +505,7 @@ Listener status:
 
 ## API design
 
-The server builder, the server handle, and the rest of the public API are specified in the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html), starting at [`ServerBuilder`](https://photom.github.io/rust-milter/rust_milter/struct.ServerBuilder.html) and [`ServerHandle`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html).
+The server builder, the server handle, and the rest of the public API are specified in the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html), starting at [`ServerBuilder`](https://photom.github.io/miltertrum/miltertrum/struct.ServerBuilder.html) and [`ServerHandle`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html).
 
 ## Testing requirements
 

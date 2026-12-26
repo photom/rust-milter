@@ -2,7 +2,7 @@
 
 Status: implemented.
 
-How rust-milter reports metrics, traces, and logs through OpenTelemetry. This document is the single definition of every metric name in rust-milter; the other specifications link here.
+How miltertrum reports metrics, traces, and logs through OpenTelemetry. This document is the single definition of every metric name in miltertrum; the other specifications link here.
 
 ## Contents
 
@@ -23,7 +23,7 @@ How rust-milter reports metrics, traces, and logs through OpenTelemetry. This do
 In scope:
 - metrics for the server ([tcp-server.md](tcp-server.md)) and configuration reload ([hot-reload.md](hot-reload.md))
 - traces of connections, SMTP sessions, and messages
-- the bridge from rust-milter's `tracing` logs to OpenTelemetry logs
+- the bridge from miltertrum's `tracing` logs to OpenTelemetry logs
 
 Out of scope:
 - choosing or configuring an exporter, a backend, or sampling. These belong to the application.
@@ -34,10 +34,10 @@ Out of scope:
 
 The reasons behind these requirements are explained in [Telemetry principles](../explanation/telemetry-principles.md).
 
-1. API only. rust-milter depends on the `opentelemetry` API crate and never on the SDK or an exporter. The application installs the SDK. Without an installed SDK, every instrument is a no-op.
-2. Optional. The dependency sits behind the Cargo feature `otel`. Without it, rust-milter has no OpenTelemetry dependency and records nothing beyond its own status counters.
-3. Traces through `tracing`. rust-milter already emits `tracing` spans and events. The application turns them into OpenTelemetry spans with `tracing-opentelemetry`. The library needs no OpenTelemetry trace API.
-4. Semantic conventions first. Where OpenTelemetry defines an attribute, rust-milter uses it: `server.address`, `server.port`, `network.peer.address`, `network.peer.port`, `network.transport`, `network.type`, `network.io.direction`, `error.type`. Names specific to the milter protocol use the `milter.` prefix.
+1. API only. miltertrum depends on the `opentelemetry` API crate and never on the SDK or an exporter. The application installs the SDK. Without an installed SDK, every instrument is a no-op.
+2. Optional. The dependency sits behind the Cargo feature `otel`. Without it, miltertrum has no OpenTelemetry dependency and records nothing beyond its own status counters.
+3. Traces through `tracing`. miltertrum already emits `tracing` spans and events. The application turns them into OpenTelemetry spans with `tracing-opentelemetry`. The library needs no OpenTelemetry trace API.
+4. Semantic conventions first. Where OpenTelemetry defines an attribute, miltertrum uses it: `server.address`, `server.port`, `network.peer.address`, `network.peer.port`, `network.transport`, `network.type`, `network.io.direction`, `error.type`. Names specific to the milter protocol use the `milter.` prefix.
 5. Bounded cardinality. Every metric attribute takes values from a small fixed set, defined in this document. No metric attribute holds an address, an ID, or free text.
 6. No SMTP data. See the next section.
 
@@ -47,7 +47,7 @@ The reasons behind these requirements are explained in [Telemetry principles](..
 flowchart LR
     subgraph app["Application process"]
         direction TB
-        subgraph lib["rust-milter (feature otel)"]
+        subgraph lib["miltertrum (feature otel)"]
             direction TB
             status["Status counters<br/>(atomics)"]
             instruments["OpenTelemetry instruments<br/>(opentelemetry API)"]
@@ -68,11 +68,11 @@ flowchart LR
 
 The library owns the instruments and the spans. The application owns everything to the right of the API: the SDK, the exporters, sampling, resource attributes such as `service.name`, and where the data goes. The OpenTelemetry Collector is the recommended path to any backend, Prometheus included.
 
-The status counters are plain atomics that rust-milter keeps with or without the `otel` feature. They back `ServerHandle::status()` and the health check, and the counter and gauge instruments read them.
+The status counters are plain atomics that miltertrum keeps with or without the `otel` feature. They back `ServerHandle::status()` and the health check, and the counter and gauge instruments read them.
 
 ## Data that must never be recorded
 
-No metric attribute, span attribute, span event, or log field produced by rust-milter may contain:
+No metric attribute, span attribute, span event, or log field produced by miltertrum may contain:
 - envelope addresses or ESMTP arguments (`MAIL FROM`, `RCPT TO`)
 - header names or values
 - body content
@@ -84,13 +84,13 @@ No metric attribute, span attribute, span event, or log field produced by rust-m
 
 Telemetry follows the session isolation rule (see [Connection reuse and session isolation](../explanation/connection-reuse.md)): a session span ends when its SMTP session ends, and nothing from it is attached to a later session on the same connection.
 
-No setting makes rust-milter record any of this data ([ADR 0003](../adr/0003-never-record-the-smtp-client-address.md)).
+No setting makes miltertrum record any of this data ([ADR 0003](../adr/0003-never-record-the-smtp-client-address.md)).
 
-A handler can add its own attributes to the current span. The rules above cover only what rust-milter records; what a handler records is the application's responsibility. That includes the text of two application errors, which rust-milter logs as written, with their source chains. The error a callback returns through `Error::handler` goes into the `error` field of the WARN "Connection closed" log. The error a reload loader returns goes into the `error` field of the ERROR "Reload failed" log. [Record the SMTP client's address](../how-to/record-the-smtp-client-address.md) shows how a handler records the client's address.
+A handler can add its own attributes to the current span. The rules above cover only what miltertrum records; what a handler records is the application's responsibility. That includes the text of two application errors, which miltertrum logs as written, with their source chains. The error a callback returns through `Error::handler` goes into the `error` field of the WARN "Connection closed" log. The error a reload loader returns goes into the `error` field of the ERROR "Reload failed" log. [Record the SMTP client's address](../how-to/record-the-smtp-client-address.md) shows how a handler records the client's address.
 
 ## Metrics
 
-All instruments come from one meter with the instrumentation scope name `rust-milter` and the crate version as the scope version.
+All instruments come from one meter with the instrumentation scope name `miltertrum` and the crate version as the scope version.
 
 Durations use the unit `s`. Every histogram sets these advisory bucket boundaries, in seconds, because the SDK's defaults suit milliseconds: `0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 300`.
 
@@ -122,7 +122,7 @@ Durations use the unit `s`. Every histogram sets these advisory bucket boundarie
 
 ### Status counters
 
-Every counter and gauge reads the same value that `ServerHandle::status()` reports ([API reference: `ServerHandle::status`](https://photom.github.io/rust-milter/rust_milter/struct.ServerHandle.html#method.status)). Histograms have no `status()` field.
+Every counter and gauge reads the same value that `ServerHandle::status()` reports ([API reference: `ServerHandle::status`](https://photom.github.io/miltertrum/miltertrum/struct.ServerHandle.html#method.status)). Histograms have no `status()` field.
 
 | Metric | `status()` field |
 |--------|------------------|
@@ -187,11 +187,11 @@ flowchart TB
 | `milter.session` | INTERNAL | the session starts: `SMFIC_CONNECT`, or the first command of a session the MTA starts without it | `SMFIC_QUIT`, `SMFIC_QUIT_NC`, or connection close |
 | `milter.message` | INTERNAL | the handler's `Message` value is created: `SMFIC_MAIL`, or the first command of a message without it | the `Message` value is dropped: after the final reply at end of message, after a decision that ends the message earlier, on `SMFIC_ABORT`, or at session end |
 
-When a session or message starts and ends follows the [protocol engine rules](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html#protocol-engine-behavior) of the API reference. A session span's parent is the connection span, and a message span's parent is its session span, so a second session after `SMFIC_QUIT_NC` is never a child of the first.
+When a session or message starts and ends follows the [protocol engine rules](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html#protocol-engine-behavior) of the API reference. A session span's parent is the connection span, and a message span's parent is its session span, so a second session after `SMFIC_QUIT_NC` is never a child of the first.
 
 Span names are fixed strings. Nothing variable goes into a name.
 
-The spans are `tracing` spans at INFO level, and `otel.kind` gives their kind to `tracing-opentelemetry`. A subscriber that filters out INFO for the target `rust_milter` records none of them. Every handler callback runs inside the innermost open span, so an attribute a handler adds to the current span lands on the session or message span.
+The spans are `tracing` spans at INFO level, and `otel.kind` gives their kind to `tracing-opentelemetry`. A subscriber that filters out INFO for the target `miltertrum` records none of them. Every handler callback runs inside the innermost open span, so an attribute a handler adds to the current span lands on the session or message span.
 
 ### Span attributes
 
@@ -241,24 +241,24 @@ The Milter protocol carries no trace context, and Sendmail and Postfix cannot se
 
 ## Logs
 
-rust-milter logs through `tracing`, with the fields listed in [tcp-server.md](tcp-server.md#logging-specification), and its log fields follow [Data that must never be recorded](#data-that-must-never-be-recorded). To send those logs over OpenTelemetry, the application adds the `opentelemetry-appender-tracing` layer. With `tracing-opentelemetry` installed as well, every log record carries the trace and span IDs of the span it was emitted in, which links logs to traces without extra work in the library.
+miltertrum logs through `tracing`, with the fields listed in [tcp-server.md](tcp-server.md#logging-specification), and its log fields follow [Data that must never be recorded](#data-that-must-never-be-recorded). To send those logs over OpenTelemetry, the application adds the `opentelemetry-appender-tracing` layer. With `tracing-opentelemetry` installed as well, every log record carries the trace and span IDs of the span it was emitted in, which links logs to traces without extra work in the library.
 
 ## Configuration and API
 
 | Item | Description |
 |------|-------------|
 | Cargo feature `otel` | Enables the OpenTelemetry instruments. Off by default |
-| `ServerBuilder::meter_provider(provider)` | Use this `MeterProvider`. Without it, rust-milter uses `opentelemetry::global::meter_provider()` |
+| `ServerBuilder::meter_provider(provider)` | Use this `MeterProvider`. Without it, miltertrum uses `opentelemetry::global::meter_provider()` |
 | `telemetry.trace_commands` in `ServerConfig` | `None`, `Envelope` (default), or `All`; reloadable (see [configuration.md](configuration.md)) |
 | `ServerHandle::status()` | In-process snapshot of the status counters, available without the `otel` feature |
 
 The application installs the SDK: it builds a `MeterProvider` with an exporter, such as OTLP, and passes it to `ServerBuilder::meter_provider`. The how-to guide [Export metrics with OpenTelemetry](../how-to/export-metrics-with-opentelemetry.md) shows the steps. For traces, it installs a `TracerProvider` and the `tracing-opentelemetry` layer, as [Export traces with OpenTelemetry](../how-to/export-traces-with-opentelemetry.md) shows.
 
-Standard `OTEL_*` environment variables, such as `OTEL_EXPORTER_OTLP_ENDPOINT`, are read by the SDK in the application, not by rust-milter.
+Standard `OTEL_*` environment variables, such as `OTEL_EXPORTER_OTLP_ENDPOINT`, are read by the SDK in the application, not by miltertrum.
 
 ## Exporting to Prometheus
 
-rust-milter does not depend on a Prometheus client. To scrape it with Prometheus, export OTLP to the OpenTelemetry Collector and use its Prometheus exporter, or install an OpenTelemetry Prometheus exporter in the application.
+miltertrum does not depend on a Prometheus client. To scrape it with Prometheus, export OTLP to the OpenTelemetry Collector and use its Prometheus exporter, or install an OpenTelemetry Prometheus exporter in the application.
 
 When OpenTelemetry metrics are converted to Prometheus, dots become underscores, counters gain a `_total` suffix, and units such as `s` and `By` become `_seconds` and `_bytes`. For example, `milter.server.connection.duration` becomes `milter_server_connection_duration_seconds`.
 

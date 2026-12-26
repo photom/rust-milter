@@ -1,6 +1,6 @@
 # Connection reuse and session isolation
 
-Why rust-milter reuses milter connections only in narrow cases, why its server closes a connection where libmilter would ignore a command, and why a reused connection forgets everything about the previous SMTP session. The rules themselves are in [milter-client.md](../reference/milter-client.md) and [milter-protocol.md](../reference/milter-protocol.md).
+Why miltertrum reuses milter connections only in narrow cases, why its server closes a connection where libmilter would ignore a command, and why a reused connection forgets everything about the previous SMTP session. The rules themselves are in [milter-client.md](../reference/milter-client.md) and [milter-protocol.md](../reference/milter-protocol.md).
 
 ## What reuse would save
 
@@ -37,13 +37,13 @@ The client never sends an extra command to reach a reusable state. An extra `SMF
 
 ## Why the server closes instead of accepting everywhere
 
-For rust-milter's own server there were three choices for `SMFIC_QUIT_NC` in a state where libmilter ignores it: copy libmilter and hang, accept it in any state, or close the connection.
+For miltertrum's own server there were three choices for `SMFIC_QUIT_NC` in a state where libmilter ignores it: copy libmilter and hang, accept it in any state, or close the connection.
 
 Accepting it everywhere sounds friendlier, but it pushes the hard part onto every handler author: each handler would have to drop its per-session state correctly from any point in the conversation, including halfway through a message. State handling of that kind is where application bugs hide, and a bug here leaks one SMTP session's data into the next.
 
-Closing the connection keeps the rule small. `SMFIC_QUIT_NC` is valid exactly where libmilter says it is, and anywhere else the connection closes at once, so the MTA reconnects instead of waiting for a timeout. The client's rules then work the same against libmilter and rust-milter servers.
+Closing the connection keeps the rule small. `SMFIC_QUIT_NC` is valid exactly where libmilter says it is, and anywhere else the connection closes at once, so the MTA reconnects instead of waiting for a timeout. The client's rules then work the same against libmilter and miltertrum servers.
 
-The same reasoning covers every other command that libmilter would drop while the MTA waits for a reply, such as `SMFIC_RCPT` before any `SMFIC_MAIL`: the server closes the connection. Commands that libmilter recovers from, such as `SMFIC_MAIL` in the middle of a message, recover the same way in rust-milter.
+The same reasoning covers every other command that libmilter would drop while the MTA waits for a reply, such as `SMFIC_RCPT` before any `SMFIC_MAIL`: the server closes the connection. Commands that libmilter recovers from, such as `SMFIC_MAIL` in the middle of a message, recover the same way in miltertrum.
 
 The decision is recorded in [ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md).
 

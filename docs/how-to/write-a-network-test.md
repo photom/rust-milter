@@ -1,6 +1,6 @@
 # Write a network test
 
-This guide follows [test-environment.md](../reference/test-environment.md) and the [API reference](https://photom.github.io/rust-milter/rust_milter/index.html).
+This guide follows [test-environment.md](../reference/test-environment.md) and the [API reference](https://photom.github.io/miltertrum/miltertrum/index.html).
 
 This guide shows how to write an integration test that starts a server on a leased test port, talks to it, and stops it.
 
@@ -27,8 +27,8 @@ async fn eng_001_server_answers_option_negotiation() {
 `ContinueAll` is a test handler in `tests/support` that implements no callbacks, so the library negotiates options and answers every command with `Continue`.
 
 <!-- doctest-setup
-use rust_milter_docs::support::ContinueAll;
-use rust_milter_docs::support::ports::PortLease;
+use miltertrum_docs::support::ContinueAll;
+use miltertrum_docs::support::ports::PortLease;
 
 async fn start(lease: PortLease) {
 ---
@@ -36,7 +36,7 @@ let _ = (handle, task, lease);
 }
 -->
 ```rust
-use rust_milter::{Server, ServerConfig};
+use miltertrum::{Server, ServerConfig};
 
 let config = ServerConfig {
     bind_addresses: vec![lease.v4()],
@@ -62,8 +62,8 @@ async fn negotiate(addr: std::net::SocketAddr) {
 -->
 ```rust
 use bytes::BytesMut;
-use rust_milter::protocol::{SMFIC_OPTNEG, SMFI_CURR_ACTS, SMFI_CURR_PROT};
-use rust_milter::Frame;
+use miltertrum::protocol::{SMFIC_OPTNEG, SMFI_CURR_ACTS, SMFI_CURR_PROT};
+use miltertrum::Frame;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -90,11 +90,11 @@ assert_eq!(reply.command, SMFIC_OPTNEG);
 ## 4. Stop the server before the lease ends
 
 <!-- doctest-setup
-use rust_milter_docs::support::ports::PortLease;
+use miltertrum_docs::support::ports::PortLease;
 
 async fn stop(
-    handle: rust_milter::ServerHandle,
-    task: tokio::task::JoinHandle<rust_milter::Result<()>>,
+    handle: miltertrum::ServerHandle,
+    task: tokio::task::JoinHandle<miltertrum::Result<()>>,
     lease: PortLease,
 ) {
 ---
@@ -113,8 +113,8 @@ The lease must outlive the server. Dropping it earlier lets another test take th
 Take each lease separately. A test may hold up to 3:
 
 <!-- doctest-setup
-use rust_milter::ServerConfig;
-use rust_milter_docs::support::ports::PortLease;
+use miltertrum::ServerConfig;
+use miltertrum_docs::support::ports::PortLease;
 
 async fn two_listeners() {
 ---
@@ -135,9 +135,9 @@ let config = ServerConfig {
 Bind the leased port yourself first, then start the server on it:
 
 <!-- doctest-setup
-use rust_milter::{Server, ServerConfig};
-use rust_milter_docs::support::ContinueAll;
-use rust_milter_docs::support::ports::PortLease;
+use miltertrum::{Server, ServerConfig};
+use miltertrum_docs::support::ContinueAll;
+use miltertrum_docs::support::ports::PortLease;
 
 async fn bind_fails() {
 ---
@@ -158,7 +158,7 @@ let result = Server::builder()
     .unwrap()
     .run()
     .await;
-assert!(matches!(result, Err(rust_milter::Error::Bind { .. })));
+assert!(matches!(result, Err(miltertrum::Error::Bind { .. })));
 ```
 
 ## Test IPv6
@@ -166,7 +166,7 @@ assert!(matches!(result, Err(rust_milter::Error::Bind { .. })));
 Ask the lease for the IPv6 address, and let the helper skip the test where IPv6 is unavailable:
 
 <!-- doctest-setup
-use rust_milter_docs::support::ports::PortLease;
+use miltertrum_docs::support::ports::PortLease;
 
 async fn ipv6() {
 ---
@@ -178,4 +178,4 @@ let lease = PortLease::acquire().await;
 let Some(addr) = lease.v6_or_skip() else { return };
 ```
 
-`v6_or_skip()` follows `RUST_MILTER_TEST_IPV6`: it returns `None` and prints a skip notice when IPv6 tests are off or `::1` cannot be bound, and panics when they are required but unavailable.
+`v6_or_skip()` follows `MILTERTRUM_TEST_IPV6`: it returns `None` and prints a skip notice when IPv6 tests are off or `::1` cannot be bound, and panics when they are required but unavailable.

@@ -1,25 +1,25 @@
 # Export metrics with OpenTelemetry
 
-This guide follows [telemetry.md](../reference/telemetry.md). rust-milter is not on crates.io yet, so the guide takes it from its GitHub repository.
+This guide follows [telemetry.md](../reference/telemetry.md). miltertrum is not on crates.io yet, so the guide takes it from its GitHub repository.
 
-This guide shows how to send a rust-milter server's metrics to an OpenTelemetry Collector over OTLP, and from there to any backend.
+This guide shows how to send a miltertrum server's metrics to an OpenTelemetry Collector over OTLP, and from there to any backend.
 
 ## Enable the otel feature and add the SDK
 
 ```sh
-cargo add rust-milter --git https://github.com/photom/rust-milter --features otel
+cargo add miltertrum --git https://github.com/photom/miltertrum --features otel
 cargo add opentelemetry@0.33 opentelemetry_sdk@0.33
 cargo add opentelemetry-otlp@0.33 --features grpc-tonic,metrics
 ```
 
-Take the OpenTelemetry crates from the 0.33 release line, the one rust-milter uses. A meter provider from another release line does not implement the trait that `meter_provider` takes, and the build fails.
+Take the OpenTelemetry crates from the 0.33 release line, the one miltertrum uses. A meter provider from another release line does not implement the trait that `meter_provider` takes, and the build fails.
 
 ## Install a meter provider
 
 Build a meter provider with an OTLP exporter and pass it to the server builder. Shut it down after the server stops, so the last measurements are sent:
 
 <!-- doctest-setup
-use rust_milter::{Handler, HandlerContext, Server, ServerConfig};
+use miltertrum::{Handler, HandlerContext, Server, ServerConfig};
 
 struct MyHandler;
 
@@ -100,7 +100,7 @@ docker run --rm -p 4317:4317 \
 
 ## Send the metrics to Prometheus
 
-Add a Prometheus exporter to the Collector and let Prometheus scrape the Collector. rust-milter itself needs no change. In Prometheus, the names appear with underscores and unit suffixes, for example `milter_server_connection_duration_seconds`.
+Add a Prometheus exporter to the Collector and let Prometheus scrape the Collector. miltertrum itself needs no change. In Prometheus, the names appear with underscores and unit suffixes, for example `milter_server_connection_duration_seconds`.
 
 ## Check that metrics arrive
 

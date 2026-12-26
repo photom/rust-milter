@@ -1,6 +1,6 @@
 # Milter protocol specification <!-- omit from toc -->
 - [Overview](#overview)
-- [rust-milter protocol support](#rust-milter-protocol-support)
+- [miltertrum protocol support](#miltertrum-protocol-support)
 - [MTA-specific differences](#mta-specific-differences)
   - [Connection lifecycle](#connection-lifecycle)
   - [Hostname handling (SMFIC\_CONNECT)](#hostname-handling-smfic_connect)
@@ -65,18 +65,18 @@ This specification is checked against the source code of:
 
 Both MTAs implement the same core protocol. Where their behavior differs, this specification says so.
 
-## rust-milter protocol support
+## miltertrum protocol support
 
-rust-milter supports Milter protocol versions 2 through 6. The minimum is 2, the same as libmilter (`SMFI_PROT_VERSION_MIN` in `libmilter/engine.c`).
+miltertrum supports Milter protocol versions 2 through 6. The minimum is 2, the same as libmilter (`SMFI_PROT_VERSION_MIN` in `libmilter/engine.c`).
 
-- If the MTA offers a version below 2 in `SMFIC_OPTNEG`, rust-milter closes the connection without replying.
-- Otherwise rust-milter answers with the lower of the MTA's version and 6, as libmilter does.
-- rust-milter uses only the commands, replies, and flags that the negotiated version and the MTA's offered flags allow. See [Protocol version](#protocol-version) for what each version adds.
-- rust-milter requests `SMFIP_HDR_LEADSPC` only for a handler that asks for it. If the MTA did not offer the flag, rust-milter closes the connection without replying, as libmilter does. It does the same when the negotiated version is below 6, which libmilter does not check ([ADR 0020](../adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md)).
+- If the MTA offers a version below 2 in `SMFIC_OPTNEG`, miltertrum closes the connection without replying.
+- Otherwise miltertrum answers with the lower of the MTA's version and 6, as libmilter does.
+- miltertrum uses only the commands, replies, and flags that the negotiated version and the MTA's offered flags allow. See [Protocol version](#protocol-version) for what each version adds.
+- miltertrum requests `SMFIP_HDR_LEADSPC` only for a handler that asks for it. If the MTA did not offer the flag, miltertrum closes the connection without replying, as libmilter does. It does the same when the negotiated version is below 6, which libmilter does not check ([ADR 0020](../adr/0020-protocol-options-are-a-fixed-handler-method-and-close-when-missing.md)).
 - There is no protocol version 5. Neither MTA sends it, and Postfix rejects it in `milter_protocol`.
-- `SMFIC_QUIT_NC` is accepted only where libmilter accepts it: in `ST_ENDM` (after the final reply at end of message, if that reply did not reset the state) and in `ST_UNKN`. In any other state rust-milter treats it as a protocol error and closes the connection, where libmilter would ignore it, then ignore the next `SMFIC_CONNECT` too, and leave the MTA waiting for a reply. The decision is recorded in [ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md), and [Connection reuse and session isolation](../explanation/connection-reuse.md) explains it.
+- `SMFIC_QUIT_NC` is accepted only where libmilter accepts it: in `ST_ENDM` (after the final reply at end of message, if that reply did not reset the state) and in `ST_UNKN`. In any other state miltertrum treats it as a protocol error and closes the connection, where libmilter would ignore it, then ignore the next `SMFIC_CONNECT` too, and leave the MTA waiting for a reply. The decision is recorded in [ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md), and [Connection reuse and session isolation](../explanation/connection-reuse.md) explains it.
 - Any other command in a wrong state recovers as in libmilter if it fits from `ST_HELO` (`SMFIC_HELO`, `SMFIC_MAIL`, `SMFIC_UNKNOWN`); `SMFIC_ABORT` is ignored as in libmilter; every other command closes the connection, where libmilter would ignore it without a reply ([ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md)).
-- `SMFIC_QUIT` ends the session in any state, as in libmilter: rust-milter calls `abort` if a message is open, then `session_end`, and closes the connection ([ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md)).
+- `SMFIC_QUIT` ends the session in any state, as in libmilter: miltertrum calls `abort` if a message is open, then `session_end`, and closes the connection ([ADR 0015](../adr/0015-commands-in-wrong-state-follow-libmilter-or-close.md)).
 - The library's protocol engine runs the whole conversation and enforces these rules; handlers never see protocol frames ([ADR 0002](../adr/0002-library-runs-the-protocol-handlers-decide.md)). It tracks the protocol state with libmilter's rules (see [Protocol states](#protocol-states)).
 
 ## MTA-specific differences
@@ -220,7 +220,7 @@ A milter can listen on:
 - an IPv4 socket: `inet:port@hostname`
 - an IPv6 socket: `inet6:port@hostname`
 
-rust-milter listens on TCP only (`inet:` and `inet6:`). It does not support Unix domain sockets.
+miltertrum listens on TCP only (`inet:` and `inet6:`). It does not support Unix domain sockets.
 
 ## Message format
 
@@ -898,7 +898,7 @@ These are libmilter's reactions:
 
 ## Example milter implementations
 
-Sendmail ships a complete libmilter example in `libmilter/example.c` of its source tree. A rust-milter example is in the [getting started tutorial](../tutorials/getting-started.md).
+Sendmail ships a complete libmilter example in `libmilter/example.c` of its source tree. A miltertrum example is in the [getting started tutorial](../tutorials/getting-started.md).
 
 ## Protocol constants summary
 
@@ -951,7 +951,7 @@ Sendmail ships a complete libmilter example in `libmilter/example.c` of its sour
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `SMFI_PROT_VERSION_MIN` | 2 | Minimum protocol version (libmilter, rust-milter) |
+| `SMFI_PROT_VERSION_MIN` | 2 | Minimum protocol version (libmilter, miltertrum) |
 | `SMFI_PROT_VERSION` | 6 | Current protocol version |
 | `SMFI_VERSION` | 0x01000001, or 0x01000002 in `_FFR_MDS_NEGOTIATE` builds | libmilter API version |
 | `SMFI_VERSION_MDS` | 0x01000002 | First libmilter API version with MDS (max data size) support |
@@ -1000,7 +1000,7 @@ Sendmail ships a complete libmilter example in `libmilter/example.c` of its sour
 16. Disconnect: Postfix closes the milter connection when the SMTP client disconnects, and without `SMFIC_QUIT` after a connect-level decision.
 
 ### Protocol version features
-17. Version 2 is the baseline and rust-milter's minimum. Versions 3, 4, and 6 each add features; there is no version 5.
+17. Version 2 is the baseline and miltertrum's minimum. Versions 3, 4, and 6 each add features; there is no version 5.
 
 ## Related documents
 

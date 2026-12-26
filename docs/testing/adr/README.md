@@ -1,6 +1,6 @@
 # Testing decision records
 
-Decisions about how rust-milter is tested: test environments, CI, and test tooling. Decisions about the product's design and specification are in [docs/adr/](../../adr/). Like the test scenarios, these records sit outside the Diátaxis structure of the rest of `docs/`.
+Decisions about how miltertrum is tested: test environments, CI, and test tooling. Decisions about the product's design and specification are in [docs/adr/](../../adr/). Like the test scenarios, these records sit outside the Diátaxis structure of the rest of `docs/`.
 
 | Testing ADR | Title | Status |
 |-------------|-------|--------|

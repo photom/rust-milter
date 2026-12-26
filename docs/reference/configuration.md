@@ -1,6 +1,6 @@
 # Configuration specification
 
-Every setting of the rust-milter server: its type, default, valid range, and what happens to it on a configuration reload. Other specifications refer to this document and do not repeat these values.
+Every setting of the miltertrum server: its type, default, valid range, and what happens to it on a configuration reload. Other specifications refer to this document and do not repeat these values.
 
 ## Contents
 
@@ -19,7 +19,7 @@ Every setting of the rust-milter server: its type, default, valid range, and wha
 
 ## How configuration reaches the server
 
-rust-milter is a library and reads no configuration file itself. It reads environment variables only when the application calls one of the helpers in [Environment variables](#environment-variables). The application builds the configuration and hands it over in two places:
+miltertrum is a library and reads no configuration file itself. It reads environment variables only when the application calls one of the helpers in [Environment variables](#environment-variables). The application builds the configuration and hands it over in two places:
 
 - `ServerBuilder` takes the initial `ServerConfig`, the initial application configuration, and the builder-only settings.
 - The reload loader, registered with `ServerBuilder::reload_with`, returns a new `ServerConfig` and application configuration on `SIGHUP` or `ServerHandle::reload()`.
@@ -109,7 +109,7 @@ Lowering `max_connections` below the current count closes no open connection. Ne
 | `resource_limits` | `ResourceLimitsConfig` | see below | | |
 | `telemetry` | `TelemetryConfig` | see below | | |
 
-`bind_addresses` also accepts the libmilter forms `inet:port@host` and `inet6:port@host` when parsed from text. `ServerConfig::parse_bind_address` parses that text, and the file format and the environment variables use it. The host must be an IP address of the form's family, because no name is looked up. As in libmilter, `inet:port` and `inet6:port` without a host bind every address of the family (`0.0.0.0` and `::`). An IPv6 address may carry a scope ID, as in `[fe80::1%2]:8891`. `unix:` and `local:` addresses are rejected; rust-milter does not support Unix domain sockets.
+`bind_addresses` also accepts the libmilter forms `inet:port@host` and `inet6:port@host` when parsed from text. `ServerConfig::parse_bind_address` parses that text, and the file format and the environment variables use it. The host must be an IP address of the form's family, because no name is looked up. As in libmilter, `inet:port` and `inet6:port` without a host bind every address of the family (`0.0.0.0` and `::`). An IPv6 address may carry a scope ID, as in `[fe80::1%2]:8891`. `unix:` and `local:` addresses are rejected; miltertrum does not support Unix domain sockets.
 
 ### TimeoutConfig
 
@@ -186,10 +186,10 @@ These are set on `ServerBuilder` and are not part of `ServerConfig`, so a reload
 
 ## Application configuration
 
-The application can attach its own configuration type `A` for its handlers, such as spam thresholds or allow lists. rust-milter treats it as opaque:
+The application can attach its own configuration type `A` for its handlers, such as spam thresholds or allow lists. miltertrum treats it as opaque:
 - it is published with the same generation number as `ServerConfig`
 - handlers read it through `ConfigWatch<A>`, once per SMTP session or per message, so a message sees one consistent value
-- rust-milter never logs its contents
+- miltertrum never logs its contents
 - it holds settings only, never data from an SMTP session
 
 The application validates `A` in its loader. If the loader returns an error, the reload fails and both configurations stay at the current generation.
@@ -212,7 +212,7 @@ On reload only:
 
 ## File format (serde feature)
 
-With the optional Cargo feature `serde`, `ServerConfig` and all its parts implement `serde::Serialize` and `serde::Deserialize`. A reload loader can then read `ServerConfig` straight from TOML, YAML, JSON, or any other format with a serde implementation. rust-milter still reads no file itself; the application picks the format and the file.
+With the optional Cargo feature `serde`, `ServerConfig` and all its parts implement `serde::Serialize` and `serde::Deserialize`. A reload loader can then read `ServerConfig` straight from TOML, YAML, JSON, or any other format with a serde implementation. miltertrum still reads no file itself; the application picks the format and the file.
 
 ### Mapping
 
@@ -228,7 +228,7 @@ With the optional Cargo feature `serde`, `ServerConfig` and all its parts implem
 
 ### Compatibility rules
 
-These rules apply across rust-milter versions (see [Why the file rules are strict](../explanation/configuration-and-reload.md#why-the-file-rules-are-strict)):
+These rules apply across miltertrum versions (see [Why the file rules are strict](../explanation/configuration-and-reload.md#why-the-file-rules-are-strict)):
 
 1. Every configuration struct deserializes with `#[serde(default)]`: a missing key takes its default.
 2. Unknown keys are errors (`#[serde(deny_unknown_fields)]`). The error names the key. On reload, the error leaves the running configuration in place.
@@ -253,21 +253,21 @@ Durations are written in the largest unit that holds them exactly, such as `"5m"
 | `ServerConfig::from_vars(prefix, vars)` | Like `from_env`, but reads the given name and value pairs instead of the process environment |
 | `config.apply_vars(prefix, vars)` | Like `apply_env`, with the given pairs |
 
-All four return `Result` with a `ConfigError`. The usual prefix is `RUST_MILTER_`; an application can choose its own, such as `MYFILTER_`.
+All four return `Result` with a `ConfigError`. The usual prefix is `MILTERTRUM_`; an application can choose its own, such as `MYFILTER_`.
 
 ### Variable names
 
 A variable name is the prefix followed by the setting's path in upper case, with `__` (two underscores) between the levels of the path:
 
-| Setting | Variable (prefix `RUST_MILTER_`) |
+| Setting | Variable (prefix `MILTERTRUM_`) |
 |---------|----------------------------------|
-| `bind_addresses` | `RUST_MILTER_BIND_ADDRESSES` |
-| `max_connections` | `RUST_MILTER_MAX_CONNECTIONS` |
-| `timeouts.idle` | `RUST_MILTER_TIMEOUTS__IDLE` |
-| `socket_options.keepalive.time` | `RUST_MILTER_SOCKET_OPTIONS__KEEPALIVE__TIME` |
-| `shutdown.drain_timeout` | `RUST_MILTER_SHUTDOWN__DRAIN_TIMEOUT` |
-| `resource_limits.per_connection_buffer` | `RUST_MILTER_RESOURCE_LIMITS__PER_CONNECTION_BUFFER` |
-| `telemetry.trace_commands` | `RUST_MILTER_TELEMETRY__TRACE_COMMANDS` |
+| `bind_addresses` | `MILTERTRUM_BIND_ADDRESSES` |
+| `max_connections` | `MILTERTRUM_MAX_CONNECTIONS` |
+| `timeouts.idle` | `MILTERTRUM_TIMEOUTS__IDLE` |
+| `socket_options.keepalive.time` | `MILTERTRUM_SOCKET_OPTIONS__KEEPALIVE__TIME` |
+| `shutdown.drain_timeout` | `MILTERTRUM_SHUTDOWN__DRAIN_TIMEOUT` |
+| `resource_limits.per_connection_buffer` | `MILTERTRUM_RESOURCE_LIMITS__PER_CONNECTION_BUFFER` |
+| `telemetry.trace_commands` | `MILTERTRUM_TELEMETRY__TRACE_COMMANDS` |
 
 Every setting in [ServerConfig reference](#serverconfig-reference) has a variable built the same way.
 
@@ -286,7 +286,7 @@ Every setting in [ServerConfig reference](#serverconfig-reference) has a variabl
 1. Only variables that start with the prefix are read. All others, such as `PATH` or `OTEL_EXPORTER_OTLP_ENDPOINT`, are ignored.
 2. A variable with the prefix that names no setting is an error (`ConfigError::UnknownEnvVariable`), so a misspelled name fails instead of being ignored. A name with the prefix that is not valid UTF-8 is such an error too; the error shows the name with U+FFFD in place of the invalid bytes.
 3. A value that cannot be parsed is an error (`ConfigError::InvalidEnvValue`) that names the variable and the reason, not the value. A value that is not valid UTF-8 is such an error too.
-4. A name matches only in upper case, so `RUST_MILTER_max_connections` names no setting.
+4. A name matches only in upper case, so `MILTERTRUM_max_connections` names no setting.
 5. `KEEPALIVE` = `false` together with a `KEEPALIVE__*` variable is an error (`InvalidEnvValue` naming `KEEPALIVE`). The variables come in no order that could decide which one wins.
 6. When any variable fails, `apply_env` and `apply_vars` leave the configuration unchanged.
 7. With `apply_env`, environment variables win over the values already in the configuration. Applying a file first and the environment second gives the order defaults, then file, then environment.

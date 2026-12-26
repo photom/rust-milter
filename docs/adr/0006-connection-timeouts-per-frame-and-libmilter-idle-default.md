@@ -42,7 +42,7 @@ Option (c) for the default: `idle` is 7210 seconds.
 ## Consequences
 
 Positive:
-- With default MTA settings, rust-milter never closes a connection that the MTA still considers open, and a milter moved from libmilter keeps the same idle behavior.
+- With default MTA settings, miltertrum never closes a connection that the MTA still considers open, and a milter moved from libmilter keeps the same idle behavior.
 - A peer that stops halfway through a frame is closed after `read` (30 seconds by default), not after the idle timeout.
 - TCP keepalive, on by default, still detects an MTA host that has gone away during a long idle period.
 

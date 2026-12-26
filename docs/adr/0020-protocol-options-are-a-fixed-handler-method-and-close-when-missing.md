@@ -8,7 +8,7 @@
 
 Sendmail and Postfix remove one leading space from each header value before they send it to a milter, unless the milter put `SMFIP_HDR_LEADSPC` in the protocol flags of its `SMFIC_OPTNEG` answer. The same flag decides whether they put a space in front of the value of a header that the milter adds, inserts, or changes. The engine answers with the `SMFIP_NO*` flags of the stages a handler leaves out and nothing else, so a handler cannot ask for the flag.
 
-Without it, a handler receives `test` for both `Subject: test` and `Subject:test`. The "simple" header canonicalization of DKIM requires header fields "exactly as they are in the message being signed or verified" (RFC 6376 §3.4.1). A verifier behind rust-milter that assumes one removed space fails every simple signature over a field written without a space after the colon, and cannot tell when its guess was wrong. hallmark-milter, a DKIM and DKIM2 signer and verifier built on rust-milter, needs the flag (issue #61).
+Without it, a handler receives `test` for both `Subject: test` and `Subject:test`. The "simple" header canonicalization of DKIM requires header fields "exactly as they are in the message being signed or verified" (RFC 6376 §3.4.1). A verifier behind miltertrum that assumes one removed space fails every simple signature over a field written without a space after the colon, and cannot tell when its guess was wrong. hallmark-milter, a DKIM and DKIM2 signer and verifier built on miltertrum, needs the flag (issue #61).
 
 A handler declares what it needs with two synchronous methods, `events()` and `actions()`. libmilter also offers `xxfi_negotiate`, a callback that receives the MTA's offer and returns the flags to use. A second negotiation feature is pending: the macro list per stage, libmilter's `smfi_setsymlist`, which goes into the same `SMFIC_OPTNEG` answer. Both features should take the same API shape, so that the negotiation API changes once.
 
@@ -51,14 +51,14 @@ Positive:
 
 Negative:
 - A handler cannot fall back. Behind Postfix with `milter_protocol` below 6, negotiation fails on every connection of a handler that requests `HEADER_LEADING_SPACE`, and Postfix applies `milter_default_action`, tempfail by default, to all mail.
-- Postfix would apply the flag without offering it, and rust-milter still refuses that case, because the offer gives no sign that the MTA keeps the space.
+- Postfix would apply the flag without offering it, and miltertrum still refuses that case, because the offer gives no sign that the MTA keeps the space.
 - With the option in force, a handler that adds or changes a header writes the leading space itself, or the MTA stores `Name:value`.
 - Neither MTA sends the whitespace between a field name and its colon, which the obsolete syntax of RFC 5322 §4.5 allows. The option cannot recover it, so a simple signature over such a field still fails.
 
 ## References
 
 - Issue #61: Let a handler request `SMFIP_HDR_LEADSPC` to receive header values unchanged
-- [API reference: Handler, Negotiation methods](https://photom.github.io/rust-milter/rust_milter/trait.Handler.html#negotiation-methods)
+- [API reference: Handler, Negotiation methods](https://photom.github.io/miltertrum/miltertrum/trait.Handler.html#negotiation-methods)
 - [milter-protocol.md, Headers and body](../reference/milter-protocol.md#headers-and-body)
 - RFC 6376, §3.4.1 and §3.7; RFC 5322, §2.2 and §4.5
 - Sendmail 8.19.0.2: `libmilter/engine.c` (`st_optionneg`); `sendmail/milter.c` (`milter_negotiate`, `milter_headers`, `milter_addheader`, `milter_insheader`, `milter_changeheader`); `sendmail/headers.c` (`chompheader`)

@@ -1,9 +1,9 @@
 ---
 name: procedural-rust
-description: Write rust-milter's Rust code in the procedural style of ADR 0017 (match, if let, let-else, ?, loops; no closures, Fn bounds, function pointers, or methods that take a function), and run its checks. Use when writing any Rust in this repository, or when the style check or the disallowed-methods step fails.
+description: Write miltertrum's Rust code in the procedural style of ADR 0017 (match, if let, let-else, ?, loops; no closures, Fn bounds, function pointers, or methods that take a function), and run its checks. Use when writing any Rust in this repository, or when the style check or the disallowed-methods step fails.
 ---
 
-# Procedural Rust in rust-milter
+# Procedural Rust in miltertrum
 
 The rule, and how the methods are checked, is in ADR 0017. The rewrite for each pattern, with compiled examples, is in `docs/how-to/write-procedural-rust.md`. Read that guide before you write or fix code; this skill adds the checks and the workflow around it.
 
@@ -31,9 +31,9 @@ The rule, and how the methods are checked, is in ADR 0017. The rewrite for each 
 ## Check your code
 
 ```sh
-cargo test -p rust-milter-style
+cargo test -p miltertrum-style
 cargo clippy --workspace --all-targets --all-features --message-format=short -- -W clippy::disallowed_methods 2> /tmp/clippy-style.txt
-cargo run -p rust-milter-style --bin disallowed-methods -- /tmp/clippy-style.txt
+cargo run -p miltertrum-style --bin disallowed-methods -- /tmp/clippy-style.txt
 ```
 
 Then run the rest of the checks before you push:
@@ -42,8 +42,8 @@ Then run the rest of the checks before you push:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy --workspace --all-targets --no-default-features -- -D warnings
-cargo +1.85 check -p rust-milter --lib --all-features
-cargo +1.85 check -p rust-milter --lib --no-default-features
+cargo +1.85 check -p miltertrum --lib --all-features
+cargo +1.85 check -p miltertrum --lib --no-default-features
 cargo test --workspace --all-features
 cargo test --workspace --no-default-features
 ```

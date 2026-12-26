@@ -1,4 +1,4 @@
-# ADR 0012: rust-milter has no file descriptor limit setting
+# ADR 0012: miltertrum has no file descriptor limit setting
 
 - Status: Accepted
 - Date: 2026-11-08
@@ -29,7 +29,7 @@ Positive:
 - Operators have one setting fewer to keep consistent with `max_connections`.
 
 Negative:
-- A configuration file that sets `max_fds` fails to load, because unknown keys are errors, and an environment variable that sets it is `UnknownEnvVariable`. rust-milter has no release yet, so no published configuration breaks.
+- A configuration file that sets `max_fds` fails to load, because unknown keys are errors, and an environment variable that sets it is `UnknownEnvVariable`. miltertrum has no release yet, so no published configuration breaks.
 - The library no longer checks the operator's descriptor budget against `max_connections`. The process limit and the `EMFILE` back-off cover what it guarded against.
 
 ## References

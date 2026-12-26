@@ -2,7 +2,7 @@
 
 This guide follows [ADR 0017](../adr/0017-rust-code-is-written-in-a-procedural-style.md) and the [style check](../reference/test-environment.md#style-check).
 
-rust-milter's code branches with `match`, `if let`, and `let ... else`, returns errors with `?`, and repeats with loops. It calls no method that takes a function, writes a closure only where an API requires one (see [Pass a closure where one is allowed](#pass-a-closure-where-one-is-allowed)), and has no `Fn` bounds or function pointer types. This guide shows the rewrite for each pattern the checks reject.
+miltertrum's code branches with `match`, `if let`, and `let ... else`, returns errors with `?`, and repeats with loops. It calls no method that takes a function, writes a closure only where an API requires one (see [Pass a closure where one is allowed](#pass-a-closure-where-one-is-allowed)), and has no `Fn` bounds or function pointer types. This guide shows the rewrite for each pattern the checks reject.
 
 ## Check your code
 
@@ -265,7 +265,7 @@ When the behavior comes from the caller, define a trait of your own and take a v
 The closures given to `ServerBuilder::handler`, OpenTelemetry's `with_callback`, `std::thread::spawn`, and `Once::call_once` are allowed. For the handler factory, pass a function by name when you have one, and a `move` closure when you already hold the value:
 
 <!-- doctest-setup
-use rust_milter::{Handler, HandlerContext, Server, ServerConfig};
+use miltertrum::{Handler, HandlerContext, Server, ServerConfig};
 
 struct MyHandler {
     greeting: String,
